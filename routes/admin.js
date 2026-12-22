@@ -11,6 +11,7 @@ const { siparisIptal, DURUMLAR, DURUM_SIRASI, ODEMELER, TESLIMATLAR } = require(
 const { epostaBicimHatasi, epostaNormal } = require('../utils/dogrulama');
 
 const router = express.Router();
+// YETKİ & ROZET: Her admin isteğinde yetki kontrolü + yan menü bildirim sayıları
 router.use(adminGerekli);
 router.use(async (req, res, next) => {
   res.locals.adminYol = req.path;
@@ -26,6 +27,7 @@ router.use(async (req, res, next) => {
 });
 
 // ---------- Ortak yardımcılar ----------
+// YARDIMCI: Metin kırpma, tam sayı, TL ondalık çevirici, satır bölme, ikon ve 3D parça listesi
 const metin = (v, uzunluk = 1000) => String(v ?? '').trim().slice(0, uzunluk);
 const tamSayi = v => { const n = Number.parseInt(v, 10); return Number.isInteger(n) ? n : null; };
 // '32499,90', '1.299,90', '1299.90' ve '1.299' (binlik ayraçlı) biçimlerini kabul eder
@@ -41,6 +43,7 @@ const satirlar = v => String(v || '').split(/\r?\n/).map(s => s.trim()).filter(B
 const IKONLAR = ['gpu-card', 'cpu', 'motherboard', 'memory', 'device-ssd', 'device-hdd', 'lightning-charge', 'pc', 'pc-display', 'fan', 'keyboard', 'mouse', 'headset', 'display', 'router', 'usb-drive', 'box'];
 const PARCA_TURLERI = { gpu: 'Ekran kartı', cpu: 'İşlemci', anakart: 'Anakart', ram: 'RAM', ssd: 'SSD / Depolama', psu: 'Güç kaynağı', kasa: 'Kasa', sogutucu: 'Soğutucu', monitor: 'Monitör (masada)', klavye: 'Klavye (masada)', mouse: 'Mouse (masada)', kulaklik: 'Kulaklık (masada)', diger: 'Diğer (3D\'de gösterilmez)' };
 
+// YARDIMCI (404 YÖNLENDİRME): Kayıt bulunamazsa hata mesajıyla ilgili listeye döner
 // Kayıt bulunamazsa ilgili listeye döner (ör. /admin/urunler/99/duzenle -> /admin/urunler)
 function bulunamadi(req, res, ne) {
   mesaj(req, 'hata', `${ne} bulunamadı.`);
@@ -50,6 +53,7 @@ function bulunamadi(req, res, ne) {
 // ======================================================================
 // PANO
 // ======================================================================
+// PANO (DASHBOARD): Genel sayılar, 7 günlük ziyaret grafiği, az stok, cevapsız sorular, online üyeler, ciro
 router.get('/', async (req, res) => {
   const [[sayilar]] = await db.query(
     `SELECT (SELECT COUNT(*) FROM urunler) AS urun,
@@ -89,6 +93,7 @@ router.get('/', async (req, res) => {
   res.render('admin/pano', { sayfaBasligi: 'Yönetim paneli', sayilar, gunler, cevapsizlar, azStoklar, onlineListe, siparisOzet, sonSiparisler, DURUMLAR });
 });
 
+// CANLI İSTATİSTİK (AJAX): 15 sn'de bir anlık online/misafir/üye sayısını JSON döner
 // Pano canlı verisi (15 saniyede bir istenir): anlık, bugün, 7 gün, toplam ziyaretçi ve çevrimiçi liste
 router.get('/canli', async (req, res) => {
   onbellegiSifirla();
@@ -107,8 +112,10 @@ router.get('/canli', async (req, res) => {
 // ======================================================================
 // ÜRÜNLER
 // ======================================================================
+// MULTER YÜKLEME: 1 ana resim + en fazla 6 ek resim alır, içerik baytlarını doğrular
 const URUN_GORSEL_ALANLARI = [yukleyici.fields([{ name: 'resim', maxCount: 1 }, { name: 'ek_resimler', maxCount: 6 }]), icerikDenetle];
 
+// ÜRÜN LİSTESİ: Arama (q), kategori filtresi ve 20'li sayfalama (pagination)
 router.get('/urunler', async (req, res) => {
   const q = metin(req.query.q, 80);
   const kategoriId = tamSayi(req.query.kategori);
@@ -128,12 +135,14 @@ router.get('/urunler', async (req, res) => {
   });
 });
 
+// ÜRÜN FORMU: Kategorileri ve varsa ek resimleri çekip ürün formunu ekrana basar
 async function urunFormuGoster(res, urun, hatalar = {}, durum = 200) {
   const [kategoriListesi] = await db.query('SELECT id, ad FROM kategoriler ORDER BY sira, ad');
   const ekResimler = urun.id ? (await db.query('SELECT id, dosya FROM urun_resimleri WHERE urun_id = ? ORDER BY sira, id', [urun.id]))[0] : [];
   res.status(durum).render('admin/urun-form', { sayfaBasligi: urun.id ? 'Ürünü düzenle' : 'Yeni ürün', urun, hatalar, kategoriListesi, ekResimler });
 }
 
+// FORM OKUMA: Gelen veriyi temizler; 'Ad: Değer' satırlarını JSON özellik dizisine çevirir
 function urunFormunuOku(body) {
   const ozellikler = satirlar(body.ozellikler).map(s => {
     const i = s.indexOf(':');
@@ -155,6 +164,7 @@ function urunFormunuOku(body) {
   };
 }
 
+// DOĞRULAMA: Ürün adı, marka, kategori, fiyat/eski fiyat, stok ve görsel hatası kontrolü
 async function urunDogrula(u, req) {
   const h = {};
   if (u.ad.length < 3) h.ad = 'Ürün adı en az 3 karakter olmalıdır.';
@@ -171,14 +181,17 @@ async function urunDogrula(u, req) {
   return h;
 }
 
+// FORM DÖNÜŞÜMÜ: JSON dizilerini textarea'da göstermek için satırlı metne çevirir
 function urunGorunumu(u) {
   return { ...u, one_metin: u.one_cikanlar.join('\n'), ozellik_metin: u.ozellikler.map(o => `${o.ad}: ${o.deger}`).join('\n') };
 }
 
+// YENİ ÜRÜN SAYFASI: Boş ürün ekleme formunu açar
 router.get('/urunler/yeni', async (req, res) => {
   await urunFormuGoster(res, { ad: '', slug: '', marka: '', fiyat: '', eski_fiyat: '', stok: 10, kisa_aciklama: '', aciklama: '', one_metin: '', ozellik_metin: '', aktif: 1, kategori_id: tamSayi(req.query.kategori) });
 });
 
+// ÜRÜN EKLEME (CREATE): Doğrular, benzersiz slug üretir, resimleri diske kaydeder, DB'ye yazar
 router.post('/urunler/yeni', URUN_GORSEL_ALANLARI, async (req, res) => {
   const u = urunFormunuOku(req.body);
   const hatalar = await urunDogrula(u, req);
@@ -200,12 +213,14 @@ router.post('/urunler/yeni', URUN_GORSEL_ALANLARI, async (req, res) => {
   res.redirect('/admin/urunler');
 });
 
+// ÜRÜN DÜZENLEME SAYFASI: Seçili ürünün bilgilerini forma doldurur
 router.get('/urunler/:id/duzenle', async (req, res) => {
   const [[k]] = await db.query('SELECT * FROM urunler WHERE id = ?', [tamSayi(req.params.id)]);
   if (!k) return bulunamadi(req, res, 'Ürün');
   await urunFormuGoster(res, urunGorunumu({ ...k, one_cikanlar: jsonDizi(k.one_cikanlar), ozellikler: jsonDizi(k.ozellikler) }));
 });
 
+// ÜRÜN GÜNCELLEME (UPDATE): Bilgileri ve ana/ek resimleri günceller, kaldırılan eski görselleri siler
 router.post('/urunler/:id/duzenle', URUN_GORSEL_ALANLARI, async (req, res) => {
   const [[eski]] = await db.query('SELECT * FROM urunler WHERE id = ?', [tamSayi(req.params.id)]);
   if (!eski) return bulunamadi(req, res, 'Ürün');
@@ -240,6 +255,7 @@ router.post('/urunler/:id/duzenle', URUN_GORSEL_ALANLARI, async (req, res) => {
   res.redirect('/admin/urunler');
 });
 
+// AKTİF/PASİF (TOGGLE): Tek tıkla ürünün yayında (1) veya pasif (0) durumunu tersine çevirir
 router.post('/urunler/:id/durum', async (req, res) => {
   await db.query('UPDATE urunler SET aktif = 1 - aktif WHERE id = ?', [tamSayi(req.params.id)]);
   mesaj(req, 'basari', 'Ürünün yayın durumu değiştirildi.');
@@ -247,6 +263,7 @@ router.post('/urunler/:id/durum', async (req, res) => {
   res.redirect(donus.startsWith('/admin') ? donus : '/admin/urunler');
 });
 
+// ÜRÜN SİLME (DELETE): Ürünü DB'den siler, kullanılmayan ana/ek görselleri diskten temizler
 router.post('/urunler/:id/sil', async (req, res) => {
   const [[u]] = await db.query('SELECT id, ad, resim FROM urunler WHERE id = ?', [tamSayi(req.params.id)]);
   if (!u) return bulunamadi(req, res, 'Ürün');
@@ -260,6 +277,7 @@ router.post('/urunler/:id/sil', async (req, res) => {
 // ======================================================================
 // KATEGORİLER
 // ======================================================================
+// KATEGORİ LİSTESİ: Kategorileri ürün sayılarıyla birlikte listeler
 router.get('/kategoriler', async (req, res) => {
   const [kategoriler] = await db.query(
     `SELECT k.*, COUNT(u.id) AS urun_sayisi FROM kategoriler k LEFT JOIN urunler u ON u.kategori_id = k.id
@@ -267,10 +285,12 @@ router.get('/kategoriler', async (req, res) => {
   res.render('admin/kategoriler', { sayfaBasligi: 'Kategoriler', liste: kategoriler, PARCA_TURLERI });
 });
 
+// KATEGORİ FORMU: Ekleme/düzenleme formunu ikon ve 3D parça türü listesiyle açar
 function kategoriFormu(res, kategori, hatalar = {}, durum = 200) {
   res.status(durum).render('admin/kategori-form', { sayfaBasligi: kategori.id ? 'Kategoriyi düzenle' : 'Yeni kategori', kategori, hatalar, IKONLAR, PARCA_TURLERI });
 }
 
+// FORM OKUMA: Kategori adı, slug, ikon, 3D parça türü ve sıra numarasını temizler
 function kategoriOku(body) {
   return {
     ad: metin(body.ad, 80), slug: metin(body.slug, 100), ikon: IKONLAR.includes(body.ikon) ? body.ikon : 'box',
@@ -278,8 +298,10 @@ function kategoriOku(body) {
   };
 }
 
+// YENİ KATEGORİ SAYFASI: Boş kategori formunu açar
 router.get('/kategoriler/yeni', (req, res) => kategoriFormu(res, { ad: '', slug: '', ikon: 'box', parca_turu: 'diger', aciklama: '', sira: 0 }));
 
+// KATEGORİ EKLEME (CREATE): Ad kontrolü ve benzersiz slug ile yeni kategori kaydeder
 router.post('/kategoriler/yeni', async (req, res) => {
   const k = kategoriOku(req.body);
   if (k.ad.length < 2) return kategoriFormu(res, k, { ad: 'Kategori adı en az 2 karakter olmalıdır.' }, 422);
@@ -290,12 +312,14 @@ router.post('/kategoriler/yeni', async (req, res) => {
   res.redirect('/admin/kategoriler');
 });
 
+// KATEGORİ DÜZENLEME SAYFASI: Mevcut kategoriyi forma getirir
 router.get('/kategoriler/:id/duzenle', async (req, res) => {
   const [[k]] = await db.query('SELECT * FROM kategoriler WHERE id = ?', [tamSayi(req.params.id)]);
   if (!k) return bulunamadi(req, res, 'Kategori');
   kategoriFormu(res, k);
 });
 
+// KATEGORİ GÜNCELLEME (UPDATE): Kategori bilgilerini ve slug'ı günceller
 router.post('/kategoriler/:id/duzenle', async (req, res) => {
   const [[eski]] = await db.query('SELECT id FROM kategoriler WHERE id = ?', [tamSayi(req.params.id)]);
   if (!eski) return bulunamadi(req, res, 'Kategori');
@@ -308,6 +332,7 @@ router.post('/kategoriler/:id/duzenle', async (req, res) => {
   res.redirect('/admin/kategoriler');
 });
 
+// KATEGORİ SİLME (DELETE): İçinde ürün varsa silmeyi engeller, boşsa siler
 router.post('/kategoriler/:id/sil', async (req, res) => {
   const [[k]] = await db.query(
     'SELECT k.id, k.ad, (SELECT COUNT(*) FROM urunler WHERE kategori_id = k.id) AS urun_sayisi FROM kategoriler k WHERE k.id = ?',
@@ -325,19 +350,23 @@ router.post('/kategoriler/:id/sil', async (req, res) => {
 // ======================================================================
 // HABERLER / DUYURULAR
 // ======================================================================
+// HABER LİSTESİ: Tüm haber ve duyuruları tarihe göre listeler
 router.get('/haberler', async (req, res) => {
   const [haberler] = await db.query('SELECT id, baslik, slug, ozet, resim, yayinda, olusturma FROM haberler ORDER BY olusturma DESC');
   res.render('admin/haberler', { sayfaBasligi: 'Haberler ve duyurular', haberler });
 });
 
+// HABER FORMU: Haber ekleme/düzenleme formunu ekrana basar
 function haberFormu(res, haber, hatalar = {}, durum = 200) {
   res.status(durum).render('admin/haber-form', { sayfaBasligi: haber.id ? 'Haberi düzenle' : 'Yeni haber', haber, hatalar });
 }
 
+// FORM OKUMA: Başlık, slug, özet, içerik ve yayında durumunu temizler
 function haberOku(body) {
   return { baslik: metin(body.baslik, 200), slug: metin(body.slug, 200), ozet: metin(body.ozet, 300), icerik: metin(body.icerik, 20000), yayinda: body.yayinda === '1' ? 1 : 0 };
 }
 
+// DOĞRULAMA: Başlık, özet, içerik uzunluğu ve kapak görseli hatasını kontrol eder
 function haberDogrula(h, req) {
   const e = {};
   if (h.baslik.length < 5) e.baslik = 'Başlık en az 5 karakter olmalıdır.';
@@ -347,8 +376,10 @@ function haberDogrula(h, req) {
   return e;
 }
 
+// YENİ HABER SAYFASI: Boş haber formunu açar
 router.get('/haberler/yeni', (req, res) => haberFormu(res, { baslik: '', slug: '', ozet: '', icerik: '', yayinda: 1 }));
 
+// HABER EKLEME (CREATE): Doğrular, benzersiz slug üretir, kapak görselini kaydedip DB'ye yazar
 router.post('/haberler/yeni', yukleyici.single('resim'), icerikDenetle, async (req, res) => {
   const h = haberOku(req.body);
   const hatalar = haberDogrula(h, req);
@@ -361,12 +392,14 @@ router.post('/haberler/yeni', yukleyici.single('resim'), icerikDenetle, async (r
   res.redirect('/admin/haberler');
 });
 
+// HABER DÜZENLEME SAYFASI: Mevcut haberi forma getirir
 router.get('/haberler/:id/duzenle', async (req, res) => {
   const [[h]] = await db.query('SELECT * FROM haberler WHERE id = ?', [tamSayi(req.params.id)]);
   if (!h) return bulunamadi(req, res, 'Haber');
   haberFormu(res, h);
 });
 
+// HABER GÜNCELLEME (UPDATE): İçeriği ve görseli günceller, değişen/kaldırılan eski resmi siler
 router.post('/haberler/:id/duzenle', yukleyici.single('resim'), icerikDenetle, async (req, res) => {
   const [[eski]] = await db.query('SELECT id, resim FROM haberler WHERE id = ?', [tamSayi(req.params.id)]);
   if (!eski) return bulunamadi(req, res, 'Haber');
@@ -384,6 +417,7 @@ router.post('/haberler/:id/duzenle', yukleyici.single('resim'), icerikDenetle, a
   res.redirect('/admin/haberler');
 });
 
+// HABER SİLME (DELETE): Haberi ve kullanılmayan kapak görselini siler
 router.post('/haberler/:id/sil', async (req, res) => {
   const [[h]] = await db.query('SELECT id, baslik, resim FROM haberler WHERE id = ?', [tamSayi(req.params.id)]);
   if (!h) return bulunamadi(req, res, 'Haber');
@@ -396,11 +430,13 @@ router.post('/haberler/:id/sil', async (req, res) => {
 // ======================================================================
 // GALERİ
 // ======================================================================
+// GALERİ LİSTESİ: Öne çıkan galeri görsellerini sıraya göre listeler
 router.get('/galeri', async (req, res) => {
   const [resimler] = await db.query('SELECT * FROM galeri ORDER BY sira, id DESC');
   res.render('admin/galeri', { sayfaBasligi: 'Galeri', resimler });
 });
 
+// ÇOKLU GÖRSEL YÜKLEME (UPLOAD): Tek seferde en fazla 8 görseli doğrulayıp galeriye ekler
 router.post('/galeri/yukle', yukleyici.array('resimler', 8), icerikDenetle, async (req, res) => {
   const dosyalar = req.files || [];
   if (req.dosyaHatasi && !dosyalar.length) { mesaj(req, 'hata', req.dosyaHatasi); return res.redirect('/admin/galeri'); }
@@ -418,6 +454,7 @@ router.post('/galeri/yukle', yukleyici.array('resimler', 8), icerikDenetle, asyn
   res.redirect('/admin/galeri');
 });
 
+// GALERİ GÜNCELLEME: Görselin başlık, açıklama ve sırasını günceller
 router.post('/galeri/:id/duzenle', async (req, res) => {
   const baslik = metin(req.body.baslik, 150);
   if (baslik.length < 2) { mesaj(req, 'hata', 'Başlık en az 2 karakter olmalıdır.'); return res.redirect('/admin/galeri'); }
@@ -427,6 +464,7 @@ router.post('/galeri/:id/duzenle', async (req, res) => {
   res.redirect('/admin/galeri');
 });
 
+// GALERİ SİLME: Kaydı veritabanından, dosyayı (başka yerde yoksa) diskten siler
 router.post('/galeri/:id/sil', async (req, res) => {
   const [[g]] = await db.query('SELECT id, dosya FROM galeri WHERE id = ?', [tamSayi(req.params.id)]);
   if (!g) return bulunamadi(req, res, 'Görsel');
@@ -439,6 +477,7 @@ router.post('/galeri/:id/sil', async (req, res) => {
 // ======================================================================
 // SORU - CEVAP
 // ======================================================================
+// SORU LİSTESİ: Cevapsız, cevaplı veya tüm ürün sorularını filtreleyip listeler
 router.get('/sorular', async (req, res) => {
   const durum = ['cevapsiz', 'cevapli', 'tum'].includes(req.query.durum) ? req.query.durum : 'cevapsiz';
   const kosul = { cevapsiz: 's.cevap IS NULL', cevapli: 's.cevap IS NOT NULL', tum: '1 = 1' }[durum];
@@ -452,6 +491,7 @@ router.get('/sorular', async (req, res) => {
   res.render('admin/sorular', { sayfaBasligi: 'Soru & cevap', sorular, durum, sayilar });
 });
 
+// SORU CEVAPLAMA: Admin cevabını, cevaplayan ID'yi ve tarihi kaydedip yayınlar
 router.post('/sorular/:id/cevapla', async (req, res) => {
   const cevap = metin(req.body.cevap, 2000);
   if (cevap.length < 2) {
@@ -464,12 +504,14 @@ router.post('/sorular/:id/cevapla', async (req, res) => {
   res.redirect('/admin/sorular?durum=' + (['cevapsiz', 'cevapli', 'tum'].includes(req.body.durum) ? req.body.durum : 'cevapsiz'));
 });
 
+// YAYIN DURUMU (TOGGLE): Soruyu sitede gizler veya görünür yapar
 router.post('/sorular/:id/yayin', async (req, res) => {
   await db.query('UPDATE sorular SET yayinda = 1 - yayinda WHERE id = ?', [tamSayi(req.params.id)]);
   mesaj(req, 'basari', 'Sorunun yayın durumu değiştirildi.');
   res.redirect('/admin/sorular?durum=' + (['cevapsiz', 'cevapli', 'tum'].includes(req.body.durum) ? req.body.durum : 'tum'));
 });
 
+// SORU SİLME: Soruyu veritabanından kalıcı olarak siler
 router.post('/sorular/:id/sil', async (req, res) => {
   await db.query('DELETE FROM sorular WHERE id = ?', [tamSayi(req.params.id)]);
   mesaj(req, 'basari', 'Soru silindi.');
@@ -479,6 +521,7 @@ router.post('/sorular/:id/sil', async (req, res) => {
 // ======================================================================
 // KULLANICILAR
 // ======================================================================
+// KULLANICI LİSTESİ: Üyeleri, soru sayılarını ve son 5 dk online durumlarını listeler
 router.get('/kullanicilar', async (req, res) => {
   const [kullanicilar] = await db.query(
     `SELECT k.id, k.ad_soyad, k.eposta, k.rol, k.olusturma, k.son_giris,
@@ -488,10 +531,12 @@ router.get('/kullanicilar', async (req, res) => {
   res.render('admin/kullanicilar', { sayfaBasligi: 'Kullanıcılar', kullanicilar });
 });
 
+// KULLANICI FORMU: Kullanıcı ekleme/düzenleme formunu ekrana basar
 function kullaniciFormu(res, hesap, hatalar = {}, durum = 200) {
   res.status(durum).render('admin/kullanici-form', { sayfaBasligi: hesap.id ? 'Kullanıcıyı düzenle' : 'Yeni kullanıcı', hesap, hatalar });
 }
 
+// DOĞRULAMA: Ad, e-posta benzersizliği ve şifre (min 8, harf+rakam) kontrolü
 async function kullaniciDogrula(h, sifre, yeni, haricId) {
   const e = {};
   if (h.ad_soyad.length < 3) e.ad_soyad = 'Ad soyad en az 3 karakter olmalıdır.';
@@ -505,12 +550,15 @@ async function kullaniciDogrula(h, sifre, yeni, haricId) {
   return e;
 }
 
+// FORM OKUMA: Ad soyad, normalize e-posta ve rol ('admin' veya 'musteri') okur
 const kullaniciOku = b => ({
   ad_soyad: metin(b.ad_soyad, 100), eposta: epostaNormal(metin(b.eposta, 150)), rol: b.rol === 'admin' ? 'admin' : 'musteri'
 });
 
+// YENİ KULLANICI SAYFASI: Boş kullanıcı formunu açar
 router.get('/kullanicilar/yeni', (req, res) => kullaniciFormu(res, { ad_soyad: '', eposta: '', rol: 'musteri' }));
 
+// KULLANICI EKLEME (CREATE): Şifreyi bcrypt ile hash'leyip yeni kullanıcı oluşturur
 router.post('/kullanicilar/yeni', async (req, res) => {
   const h = kullaniciOku(req.body);
   const sifre = String(req.body.sifre || '');
@@ -522,12 +570,14 @@ router.post('/kullanicilar/yeni', async (req, res) => {
   res.redirect('/admin/kullanicilar');
 });
 
+// KULLANICI DÜZENLEME SAYFASI: Seçili kullanıcıyı forma doldurur
 router.get('/kullanicilar/:id/duzenle', async (req, res) => {
   const [[h]] = await db.query('SELECT id, ad_soyad, eposta, rol FROM kullanicilar WHERE id = ?', [tamSayi(req.params.id)]);
   if (!h) return bulunamadi(req, res, 'Kullanıcı');
   kullaniciFormu(res, h);
 });
 
+// KULLANICI GÜNCELLEME (UPDATE): Kendi yetkisini ve son admini düşürmeyi engeller; şifre varsa günceller
 router.post('/kullanicilar/:id/duzenle', async (req, res) => {
   const [[eski]] = await db.query('SELECT id, rol FROM kullanicilar WHERE id = ?', [tamSayi(req.params.id)]);
   if (!eski) return bulunamadi(req, res, 'Kullanıcı');
@@ -546,6 +596,7 @@ router.post('/kullanicilar/:id/duzenle', async (req, res) => {
   res.redirect('/admin/kullanicilar');
 });
 
+// KULLANICI SİLME (DELETE): Kendi hesabını ve son admini silmeyi engeller; online kaydını temizler
 router.post('/kullanicilar/:id/sil', async (req, res) => {
   const [[h]] = await db.query('SELECT id, ad_soyad, rol FROM kullanicilar WHERE id = ?', [tamSayi(req.params.id)]);
   if (!h) return bulunamadi(req, res, 'Kullanıcı');
@@ -567,6 +618,7 @@ router.post('/kullanicilar/:id/sil', async (req, res) => {
 // ======================================================================
 // SİPARİŞLER
 // ======================================================================
+// SİPARİŞ LİSTESİ: Durum filtresi ve sipariş no/ad/e-posta/tel aramasıyla listeler
 router.get('/siparisler', async (req, res) => {
   const durum = DURUMLAR[req.query.durum] ? req.query.durum : 'tum';
   const q = metin(req.query.q, 60);
@@ -583,6 +635,7 @@ router.get('/siparisler', async (req, res) => {
   res.render('admin/siparisler', { sayfaBasligi: 'Siparişler', siparisler, durum, q, sayilar, DURUMLAR, ODEMELER });
 });
 
+// SİPARİŞ DETAYI: Sipariş bilgileri, kalemleri ve durum güncelleme ekranını açar
 router.get('/siparisler/:no', async (req, res) => {
   const [[siparis]] = await db.query(
     `SELECT s.*, k.ad_soyad AS uye_ad, k.eposta AS uye_eposta FROM siparisler s LEFT JOIN kullanicilar k ON k.id = s.kullanici_id
@@ -592,6 +645,7 @@ router.get('/siparisler/:no', async (req, res) => {
   res.render('admin/siparis', { sayfaBasligi: `Sipariş ${siparis.siparis_no}`, siparis, kalemler, DURUMLAR, DURUM_SIRASI, ODEMELER, TESLIMATLAR });
 });
 
+// DURUM GÜNCELLEME: Kargoda takip no zorunlu; iptalde siparisIptal() ile stokları geri ekler
 router.post('/siparisler/:no/durum', async (req, res) => {
   const [[siparis]] = await db.query('SELECT id, siparis_no, durum FROM siparisler WHERE siparis_no = ?', [req.params.no]);
   if (!siparis) return bulunamadi(req, res, 'Sipariş');
@@ -613,6 +667,7 @@ router.post('/siparisler/:no/durum', async (req, res) => {
 // ======================================================================
 // MESAJLAR VE E-BÜLTEN
 // ======================================================================
+// İLETİŞİM & BÜLTEN: Okunmamış/tüm iletişim mesajlarını veya e-bülten abonelerini listeler
 router.get('/mesajlar', async (req, res) => {
   const filtre = ['okunmamis', 'tum', 'bulten'].includes(req.query.filtre) ? req.query.filtre : 'okunmamis';
   const [mesajlar] = filtre === 'bulten' ? [[]] : await db.query(
@@ -623,17 +678,20 @@ router.get('/mesajlar', async (req, res) => {
   res.render('admin/mesajlar', { sayfaBasligi: 'Mesajlar', filtre, mesajlar, aboneler, sayilar });
 });
 
+// OKUNDU (TOGGLE): Mesajın okundu/okunmadı durumunu tersine çevirir
 router.post('/mesajlar/:id/okundu', async (req, res) => {
   await db.query('UPDATE iletisim_mesajlari SET okundu = 1 - okundu WHERE id = ?', [tamSayi(req.params.id)]);
   res.redirect(geriAdres(req, '/admin/mesajlar'));
 });
 
+// MESAJ SİLME: İletişim mesajını siler
 router.post('/mesajlar/:id/sil', async (req, res) => {
   await db.query('DELETE FROM iletisim_mesajlari WHERE id = ?', [tamSayi(req.params.id)]);
   mesaj(req, 'basari', 'Mesaj silindi.');
   res.redirect(geriAdres(req, '/admin/mesajlar'));
 });
 
+// ABONE SİLME: E-posta adresini e-bülten listesinden çıkarır
 router.post('/bulten/:id/sil', async (req, res) => {
   await db.query('DELETE FROM bulten_aboneleri WHERE id = ?', [tamSayi(req.params.id)]);
   mesaj(req, 'basari', 'Abone listeden çıkarıldı.');
