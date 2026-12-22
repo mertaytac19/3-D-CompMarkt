@@ -1,0 +1,105 @@
+</main>
+
+<section class="guven-seridi" aria-label="Avantajlar">
+  <div class="container guven-izgara">
+    <a class="guven-oge" href="/kargo-ve-teslimat"><i class="bi bi-truck"></i><div><strong>Hızlı teslimat</strong><span><%= tl(config.ucretsizKargoLimiti).replace(',00', '') %> ₺ üzeri kargo bedava</span></div></a>
+    <a class="guven-oge" href="/garanti-ve-servis"><i class="bi bi-shield-check"></i><div><strong>2 yıl resmi garanti</strong><span>Tüm ürünlerde distribütör garantisi</span></div></a>
+    <a class="guven-oge" href="/iade-ve-degisim"><i class="bi bi-arrow-counterclockwise"></i><div><strong>14 gün iade</strong><span>Koşulsuz ve ücretsiz iade</span></div></a>
+    <a class="guven-oge" href="/soru-cevap"><i class="bi bi-chat-square-text"></i><div><strong>Soru & cevap</strong><span>Yanıtlanan tüm soruları gör</span></div></a>
+  </div>
+</section>
+
+<footer class="site-alt">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <a href="/" class="logo"><span class="logo-comp">Comp</span><span class="logo-markt">Markt</span></a>
+        <p class="mt-3 mb-3" style="max-width:340px">Ekran kartından monitöre, bilgisayarını toplamak için ihtiyacın olan tüm parçalar tek yerde.</p>
+        <form class="bulten-form" id="bulten" action="/bulten" method="post" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label for="bultenEposta" class="bulten-baslik"><i class="bi bi-envelope-paper"></i> Kampanyalardan ilk sen haberdar ol</label>
+          <div class="bulten-satir">
+            <input type="email" id="bultenEposta" name="eposta" placeholder="E-posta adresin" autocomplete="email" maxlength="150" required data-eposta-denetle>
+            <button type="submit">Abone ol</button>
+          </div>
+          <div class="eposta-uyari small" aria-live="polite"></div>
+          <label class="bulten-onay"><input type="checkbox" name="kvkk" value="1" required> <span><a href="/kvkk-aydinlatma-metni">Aydınlatma metnini</a> okudum, ticari ileti almayı kabul ediyorum.</span></label>
+        </form>
+        <ul class="iletisim-liste">
+          <li><i class="bi bi-telephone"></i> 0850 000 00 00 <small>(hafta içi 09.00-18.00)</small></li>
+          <li><i class="bi bi-envelope"></i> destek@compmarkt.com</li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <h6>Kategoriler</h6>
+        <ul>
+          <% kategoriler.forEach(k => { %><li><a href="/kategori/<%= k.slug %>"><%= k.ad %></a></li><% }) %>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <h6>Alışveriş</h6>
+        <ul>
+          <li><a href="/firsatlar">Fırsatlar</a></li>
+          <li><a href="/sepet">Sepetim</a></li>
+          <li><a href="/sepet/3d">3D Sepet</a></li>
+          <% if (kullanici) { %>
+            <li><a href="/hesabim">Hesabım</a></li>
+            <li><a href="/hesabim/siparisler">Siparişlerim</a></li>
+            <li><a href="/hesabim/favoriler">Favorilerim</a></li>
+          <% } else { %>
+            <li><a href="/giris">Giriş yap</a></li>
+            <li><a href="/kayit">Üye ol</a></li>
+          <% } %>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <h6>Yardım</h6>
+        <ul>
+          <li><a href="/sikca-sorulan-sorular">Sıkça sorulan sorular</a></li>
+          <li><a href="/kargo-ve-teslimat">Kargo ve teslimat</a></li>
+          <li><a href="/iade-ve-degisim">İade ve değişim</a></li>
+          <li><a href="/garanti-ve-servis">Garanti ve servis</a></li>
+          <li><a href="/soru-cevap">Soru & cevap</a></li>
+          <li><a href="/iletisim">İletişim</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <h6>Kurumsal</h6>
+        <ul>
+          <li><a href="/hakkimizda">Hakkımızda</a></li>
+          <li><a href="/haberler">Haberler ve duyurular</a></li>
+          <li><a href="/galeri">Galeri</a></li>
+          <li><a href="/site-haritasi">Site haritası</a></li>
+          <li><a href="/sitemap.xml">XML site haritası</a></li>
+        </ul>
+      </div>
+    </div>
+    <nav class="yasal-linkler" aria-label="Yasal metinler">
+      <a href="/kvkk-aydinlatma-metni">KVKK aydınlatma metni</a>
+      <a href="/gizlilik-politikasi">Gizlilik politikası</a>
+      <a href="/cerez-politikasi">Çerez politikası</a>
+      <a href="/uyelik-sozlesmesi">Üyelik sözleşmesi</a>
+      <a href="/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</a>
+      <a href="/on-bilgilendirme-formu">Ön bilgilendirme formu</a>
+    </nav>
+    <div class="alt-cizgi">
+      <span>© <%= new Date().getFullYear() %> CompMarkt · Web Programlama dersi projesi</span>
+      <span>Ürün adları, fiyatları ve görselleri MediaMarkt Türkiye'den alınmıştır (09.12.2026 ve 13.12.2026). Gerçek satış yapılmaz.</span>
+    </div>
+  </div>
+</footer>
+
+<div class="cerez-bildirimi" id="cerezBildirimi" role="region" aria-label="Çerez bildirimi" hidden>
+  <i class="bi bi-cookie"></i>
+  <p>Sitemizde yalnızca alışverişin çalışması için <strong>zorunlu çerezler</strong> (oturum, sepet, güvenlik) ve isteğe bağlı olarak "beni hatırla" çerezi kullanılır. Reklam veya izleme çerezi kullanılmaz. Ayrıntılar için <a href="/cerez-politikasi">çerez politikası</a>.</p>
+  <div class="cerez-butonlar">
+    <button type="button" class="btn btn-cizgi btn-sm" data-cerez="zorunlu">Yalnızca zorunlu</button>
+    <button type="button" class="btn btn-cm btn-sm" data-cerez="tumu">Kabul et</button>
+  </div>
+</div>
+
+<script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="<%= varlik('/js/site.js') %>"></script>
+<% if (locals.ekScript) { %><%- ekScript %><% } %>
+</body>
+</html>

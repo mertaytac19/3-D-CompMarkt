@@ -1,0 +1,54 @@
+<%- include('partials/ust') %>
+<div class="container pb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb kirinti">
+      <li class="breadcrumb-item"><a href="/">Ana sayfa</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Haberler ve duyurular</li>
+    </ol>
+  </nav>
+
+  <div class="kategori-ust">
+    <div class="k-ikon"><i class="bi bi-megaphone"></i></div>
+    <div style="position:relative;z-index:1">
+      <h1 class="sayfa-baslik">Haberler ve duyurular</h1>
+      <p class="sayfa-alt mb-0">Kampanyalar, yeni gelen ürünler ve PC toplama rehberleri.</p>
+    </div>
+  </div>
+
+  <% if (haberler.length) { %>
+    <div class="row g-3">
+      <% haberler.forEach(h => { %>
+        <div class="col-md-6 col-lg-4">
+          <article class="haber-karti">
+            <div class="haber-gorsel"><%- urunGorseli(h.resim, h.baslik, 'newspaper') %></div>
+            <div class="haber-govde">
+              <span class="haber-tarih"><%= tarih(h.olusturma) %></span>
+              <h2 class="h3 fs-5"><a href="/haberler/<%= h.slug %>"><%= h.baslik %></a></h2>
+              <p><%= kisalt(h.ozet, 150) %></p>
+              <span class="devam">Devamını oku <i class="bi bi-arrow-right"></i></span>
+            </div>
+          </article>
+        </div>
+      <% }) %>
+    </div>
+
+    <% if (sayfaSayisi > 1) { %>
+      <nav class="mt-4" aria-label="Sayfalar">
+        <ul class="pagination justify-content-center sayfalama">
+          <li class="page-item <%= sayfa <= 1 ? 'disabled' : '' %>"><a class="page-link" href="?sayfa=<%= sayfa - 1 %>" aria-label="Önceki"><i class="bi bi-chevron-left"></i></a></li>
+          <% for (let i = 1; i <= sayfaSayisi; i++) { %>
+            <li class="page-item <%= i === sayfa ? 'active' : '' %>"><a class="page-link" href="?sayfa=<%= i %>"><%= i %></a></li>
+          <% } %>
+          <li class="page-item <%= sayfa >= sayfaSayisi ? 'disabled' : '' %>"><a class="page-link" href="?sayfa=<%= sayfa + 1 %>" aria-label="Sonraki"><i class="bi bi-chevron-right"></i></a></li>
+        </ul>
+      </nav>
+    <% } %>
+  <% } else { %>
+    <div class="bos-durum">
+      <i class="bi bi-newspaper"></i>
+      <h2>Henüz duyuru yok</h2>
+      <p>Yakında burada kampanyalar ve haberler yer alacak.</p>
+    </div>
+  <% } %>
+</div>
+<%- include('partials/alt') %>

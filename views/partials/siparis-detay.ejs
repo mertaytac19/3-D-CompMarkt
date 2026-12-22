@@ -1,0 +1,54 @@
+<%
+  const ODEME_ADLARI = { kart: 'Kredi / banka kartı', kapida: 'Kapıda ödeme', havale: 'Havale / EFT' };
+  const TESLIMAT_ADLARI = { kargo: 'Adrese teslim (kargo)', magaza: 'Mağazadan teslim al' };
+  const adimlar = ['alindi', 'hazirlaniyor', 'kargoda', 'teslim'];
+  const sira = adimlar.indexOf(siparis.durum);
+%>
+<% if (siparis.durum === 'iptal') { %>
+  <div class="alert alert-secondary d-flex gap-2 align-items-center"><i class="bi bi-x-circle"></i> Bu sipariş iptal edildi. Ürünler stoğa geri eklendi.</div>
+<% } else { %>
+  <ol class="siparis-zaman" aria-label="Sipariş durumu">
+    <% adimlar.forEach((a, i) => { %>
+      <li class="<%= i < sira ? 'tamam' : (i === sira ? 'aktif' : '') %>" <%= i === sira ? 'aria-current=step' : '' %>>
+        <span><i class="bi bi-<%= DURUMLAR[a].ikon %>"></i></span><%= DURUMLAR[a].ad %>
+      </li>
+    <% }) %>
+  </ol>
+  <% if (siparis.kargo_takip) { %>
+    <p class="small mb-3"><i class="bi bi-truck text-danger"></i> Kargo takip numarası: <strong><%= siparis.kargo_takip %></strong></p>
+  <% } %>
+<% } %>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="kart p-0 h-100">
+      <h2 class="h6 fw-bold px-4 pt-4 mb-2">Ürünler</h2>
+      <% kalemler.forEach(k => { %>
+        <div class="siparis-kalem">
+          <span class="ou-gorsel"><%- urunGorseli(k.resim, k.urun_ad, 'box-seam') %></span>
+          <div class="flex-grow-1">
+            <% if (k.urun_id && k.urun_slug) { %><a href="/urun/<%= k.urun_slug %>" class="fw-semibold text-reset"><%= k.urun_ad %></a><% } else { %><span class="fw-semibold"><%= k.urun_ad %></span><% } %>
+            <div class="small text-secondary"><%= k.adet %> adet × ₺<%= tl(k.birim_fiyat) %></div>
+          </div>
+          <strong class="text-nowrap">₺<%= tl(k.birim_fiyat * k.adet) %></strong>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="kart p-4 mb-3">
+      <h2 class="h6 fw-bold mb-3">Ödeme özeti</h2>
+      <div class="ozet-satir"><span>Ara toplam</span><span>₺<%= tl(siparis.ara_toplam) %></span></div>
+      <div class="ozet-satir"><span>Kargo</span><span><%- Number(siparis.kargo) ? '₺' + tl(siparis.kargo) : '<strong class="text-success">Ücretsiz</strong>' %></span></div>
+      <div class="ozet-satir toplam"><strong>Toplam</strong><%- fiyatHtml(siparis.toplam, 'fiyat-orta') %></div>
+      <p class="small text-secondary mt-2 mb-0"><i class="bi bi-credit-card me-1"></i><%= ODEME_ADLARI[siparis.odeme] %><%= siparis.kart_ozet ? ' · ' + siparis.kart_ozet : '' %></p>
+    </div>
+    <div class="kart p-4">
+      <h2 class="h6 fw-bold mb-3">Teslimat</h2>
+      <p class="mb-1 fw-semibold"><%= siparis.ad_soyad %> · <%= siparis.telefon %></p>
+      <p class="mb-1 small"><%= siparis.adres %>, <%= siparis.ilce %> / <%= siparis.il %></p>
+      <p class="mb-0 small text-secondary"><i class="bi bi-<%= siparis.teslimat === 'magaza' ? 'shop' : 'truck' %> me-1"></i><%= TESLIMAT_ADLARI[siparis.teslimat] %></p>
+      <% if (siparis.siparis_notu) { %><p class="mb-0 mt-2 small"><i class="bi bi-chat-left-text me-1"></i><em><%= siparis.siparis_notu %></em></p><% } %>
+    </div>
+  </div>
+</div>

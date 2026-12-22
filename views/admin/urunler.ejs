@@ -1,0 +1,68 @@
+<%- include('_ust') %>
+<div class="arac-cubugu">
+  <form method="get" action="/admin/urunler" role="search">
+    <input class="form-control" type="search" name="q" value="<%= q %>" placeholder="Ürün adı veya marka" aria-label="Ürün ara">
+    <select class="form-select" name="kategori" aria-label="Kategori" onchange="this.form.submit()">
+      <option value="">Tüm kategoriler</option>
+      <% kategoriListesi.forEach(k => { %><option value="<%= k.id %>" <%= kategoriId === k.id ? 'selected' : '' %>><%= k.ad %></option><% }) %>
+    </select>
+    <button class="btn btn-koyu" type="submit"><i class="bi bi-search"></i></button>
+    <% if (q || kategoriId) { %><a href="/admin/urunler" class="btn btn-link text-danger">Temizle</a><% } %>
+  </form>
+  <a href="/admin/urunler/yeni<%= kategoriId ? '?kategori=' + kategoriId : '' %>" class="btn btn-cm"><i class="bi bi-plus-lg me-1"></i> Yeni ürün</a>
+</div>
+
+<div class="admin-kart">
+  <div class="admin-kart-baslik"><h2><%= toplam %> ürün</h2><span class="small text-secondary">Sayfa <%= sayfa %> / <%= sayfaSayisi %></span></div>
+  <% if (urunler.length) { %>
+    <div class="table-responsive">
+      <table class="table admin-tablo">
+        <thead><tr><th style="width:68px"></th><th>Ürün</th><th>Kategori</th><th class="text-end">Fiyat</th><th class="text-end">Stok</th><th>Durum</th><th class="text-end">İşlemler</th></tr></thead>
+        <tbody>
+          <% urunler.forEach(u => { %>
+            <tr>
+              <td><span class="kucuk-gorsel"><%- urunGorseli(u.resim, u.ad, u.ikon) %></span></td>
+              <td>
+                <a class="tablo-ad" href="/admin/urunler/<%= u.id %>/duzenle" title="<%= u.ad %>"><%= u.ad %></a>
+                <span class="tablo-alt">/urun/<%= u.slug %></span>
+              </td>
+              <td class="text-nowrap"><i class="bi bi-<%= u.ikon %> text-secondary"></i> <%= u.kategori_ad %><div class="small text-secondary"><%= u.marka %></div></td>
+              <td class="text-end text-nowrap">
+                <strong>₺<%= tl(u.fiyat) %></strong>
+                <% if (u.eski_fiyat > u.fiyat) { %><div class="small"><del class="text-secondary">₺<%= tl(u.eski_fiyat) %></del> <span class="text-danger fw-bold">%<%= indirimYuzde(u.fiyat, u.eski_fiyat) %></span></div><% } %>
+              </td>
+              <td class="text-end"><span class="stok-sayi <%= u.stok <= 0 ? 'yok' : (u.stok <= 5 ? 'az' : '') %>"><%= u.stok %></span></td>
+              <td>
+                <form action="/admin/urunler/<%= u.id %>/durum" method="post">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button class="durum <%= u.aktif ? 'durum-acik' : 'durum-kapali' %>" type="submit" title="Durumu değiştirmek için tıklayın"><%= u.aktif ? 'Yayında' : 'Gizli' %></button>
+                </form>
+              </td>
+              <td>
+                <div class="islemler">
+                  <% if (u.aktif) { %><a class="btn-islem" href="/urun/<%= u.slug %>" target="_blank" rel="noopener" title="Sitede gör" aria-label="Sitede gör"><i class="bi bi-eye"></i></a><% } %>
+                  <a class="btn-islem" href="/admin/urunler/<%= u.id %>/duzenle" title="Düzenle" aria-label="Düzenle"><i class="bi bi-pencil"></i></a>
+                  <form action="/admin/urunler/<%= u.id %>/sil" method="post" data-onay="&quot;<%= u.ad %>&quot; kalıcı olarak silinsin mi? Ürüne ait görseller ve sorular da silinir.">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn-islem sil" type="submit" title="Sil" aria-label="Sil"><i class="bi bi-trash3"></i></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="text-secondary p-4 mb-0">Aramanıza uygun ürün bulunamadı.</p>
+  <% } %>
+</div>
+
+<% if (sayfaSayisi > 1) { const sorgu = (q ? '&q=' + encodeURIComponent(q) : '') + (kategoriId ? '&kategori=' + kategoriId : ''); %>
+  <nav class="mt-3" aria-label="Sayfalar">
+    <ul class="pagination justify-content-center sayfalama">
+      <% for (let i = 1; i <= sayfaSayisi; i++) { %><li class="page-item <%= i === sayfa ? 'active' : '' %>"><a class="page-link" href="?sayfa=<%= i %><%= sorgu %>"><%= i %></a></li><% } %>
+    </ul>
+  </nav>
+<% } %>
+<%- include('_alt') %>

@@ -1,0 +1,184 @@
+<%- include('partials/ust') %>
+<%
+  const alan = ad => hatalar[ad] ? 'is-invalid' : '';
+  const hataMetni = ad => hatalar[ad] ? `<div class="invalid-feedback d-block">${hatalar[ad]}</div>` : '';
+  const kargoTutari = sepet.araToplam >= config.ucretsizKargoLimiti ? 0 : config.kargoUcreti;
+%>
+<div class="container pb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb kirinti">
+      <li class="breadcrumb-item"><a href="/">Ana sayfa</a></li>
+      <li class="breadcrumb-item"><a href="/sepet">Sepetim</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Ödeme</li>
+    </ol>
+  </nav>
+
+  <ol class="odeme-adimlar" aria-label="Sipariş adımları">
+    <li class="tamam"><span><i class="bi bi-check-lg"></i></span>Sepet</li>
+    <li class="aktif" aria-current="step"><span>2</span>Teslimat ve ödeme</li>
+    <li><span>3</span>Onay</li>
+  </ol>
+
+  <% if (Object.keys(hatalar).length) { %>
+    <div class="alert alert-danger d-flex gap-2 align-items-start" role="alert">
+      <i class="bi bi-exclamation-circle mt-1"></i>
+      <div><strong>Siparişi tamamlamak için <%= Object.keys(hatalar).length %> alanı düzeltin.</strong> Hatalı alanlar aşağıda kırmızı ile işaretlendi.</div>
+    </div>
+  <% } %>
+
+  <form action="/odeme" method="post" novalidate id="odemeFormu" data-form-denetle>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="row g-3">
+      <div class="col-lg-8">
+        <!-- 1. Teslimat bilgileri -->
+        <section class="kart p-4 mb-3 odeme-bolum">
+          <h2><span class="ob-no">1</span> Teslimat bilgileri</h2>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="ad_soyad">Ad soyad</label>
+              <input class="form-control <%= alan('ad_soyad') %>" id="ad_soyad" name="ad_soyad" value="<%= form.ad_soyad %>" autocomplete="name" maxlength="100" required>
+              <%- hataMetni('ad_soyad') %>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="telefon">Cep telefonu</label>
+              <input class="form-control <%= alan('telefon') %>" id="telefon" name="telefon" value="<%= form.telefon %>" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XX XXX XX XX" maxlength="20" required data-telefon>
+              <%- hataMetni('telefon') %>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="eposta">E-posta</label>
+              <input class="form-control <%= alan('eposta') %>" id="eposta" name="eposta" type="email" value="<%= form.eposta %>" autocomplete="email" maxlength="150" required data-eposta-denetle>
+              <div class="invalid-feedback"><%= hatalar.eposta || '' %></div>
+              <div class="form-text">Sipariş onayı ve kargo takip bilgisi bu adrese gönderilir.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="il">İl</label>
+              <select class="form-select <%= alan('il') %>" id="il" name="il" required>
+                <option value="">Seçin</option>
+                <% ILLER.forEach(il => { %><option <%= form.il === il ? 'selected' : '' %>><%= il %></option><% }) %>
+              </select>
+              <%- hataMetni('il') %>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="ilce">İlçe</label>
+              <input class="form-control <%= alan('ilce') %>" id="ilce" name="ilce" value="<%= form.ilce %>" autocomplete="address-level2" maxlength="60" required>
+              <%- hataMetni('ilce') %>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="adres">Açık adres</label>
+              <textarea class="form-control <%= alan('adres') %>" id="adres" name="adres" rows="2" autocomplete="street-address" maxlength="400" placeholder="Mahalle, cadde/sokak, bina no, daire no" required><%= form.adres %></textarea>
+              <%- hataMetni('adres') %>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Teslimat yöntemi -->
+        <section class="kart p-4 mb-3 odeme-bolum">
+          <h2><span class="ob-no">2</span> Teslimat yöntemi</h2>
+          <div class="secim-izgara">
+            <label class="secim-kart">
+              <input type="radio" name="teslimat" value="kargo" <%= form.teslimat !== 'magaza' ? 'checked' : '' %> data-kargo="<%= kargoTutari %>">
+              <span class="sk-ic"><i class="bi bi-truck"></i><span><strong>Adrese teslim</strong><small>1-3 iş günü · <%= kargoTutari ? '₺' + tl(kargoTutari) : 'Ücretsiz' %></small></span></span>
+            </label>
+            <label class="secim-kart">
+              <input type="radio" name="teslimat" value="magaza" <%= form.teslimat === 'magaza' ? 'checked' : '' %> data-kargo="0">
+              <span class="sk-ic"><i class="bi bi-shop"></i><span><strong>Mağazadan teslim al</strong><small>Ertesi gün · Ücretsiz</small></span></span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 3. Ödeme -->
+        <section class="kart p-4 mb-3 odeme-bolum">
+          <h2><span class="ob-no">3</span> Ödeme yöntemi</h2>
+          <div class="secim-izgara uclu">
+            <% [['kart', 'credit-card', 'Kredi / banka kartı', 'Tek çekim'], ['kapida', 'cash-coin', 'Kapıda ödeme', 'Nakit veya kart'], ['havale', 'bank', 'Havale / EFT', '24 saat içinde']].forEach(([deger, ikon, ad, alt]) => { %>
+              <label class="secim-kart">
+                <input type="radio" name="odeme" value="<%= deger %>" <%= form.odeme === deger ? 'checked' : '' %> required>
+                <span class="sk-ic"><i class="bi bi-<%= ikon %>"></i><span><strong><%= ad %></strong><small><%= alt %></small></span></span>
+              </label>
+            <% }) %>
+          </div>
+          <%- hataMetni('odeme') %>
+
+          <div class="odeme-detay" data-odeme-panel="kart" <%= form.odeme === 'kart' ? '' : 'hidden' %>>
+            <div class="test-kart-uyari">
+              <i class="bi bi-info-circle"></i>
+              <div>
+                <strong>Ders projesi: gerçek kart bilgisi girmeyin.</strong> Yalnızca ödeme sağlayıcılarının herkese açık test kartları kabul edilir, kart numarası kaydedilmez.
+                <div class="mt-2 d-flex flex-wrap gap-2">
+                  <button type="button" class="btn btn-sm btn-cizgi" data-test-kart="4111 1111 1111 1111">Visa test kartını doldur</button>
+                  <button type="button" class="btn btn-sm btn-cizgi" data-test-kart="5555 5555 5555 4444">Mastercard test kartını doldur</button>
+                </div>
+              </div>
+            </div>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label" for="kart_ad">Kart üzerindeki ad</label>
+                <input class="form-control <%= alan('kart_ad') %>" id="kart_ad" name="kart_ad" value="<%= form.kart_ad || '' %>" autocomplete="off" maxlength="60">
+                <%- hataMetni('kart_ad') %>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="kart_no">Kart numarası</label>
+                <div class="kart-no-alani">
+                  <input class="form-control <%= alan('kart_no') %>" id="kart_no" name="kart_no" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" maxlength="23" data-kart-no>
+                  <span class="kart-turu" aria-live="polite"></span>
+                </div>
+                <%- hataMetni('kart_no') %>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label" for="kart_skt">Son kullanma</label>
+                <input class="form-control <%= alan('kart_skt') %>" id="kart_skt" name="kart_skt" value="<%= form.kart_skt || '' %>" inputmode="numeric" autocomplete="off" placeholder="AA/YY" maxlength="5" data-kart-skt>
+                <%- hataMetni('kart_skt') %>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label" for="kart_cvv">CVV</label>
+                <input class="form-control <%= alan('kart_cvv') %>" id="kart_cvv" name="kart_cvv" type="password" inputmode="numeric" autocomplete="off" placeholder="•••" maxlength="4">
+                <%- hataMetni('kart_cvv') %>
+              </div>
+            </div>
+          </div>
+          <div class="odeme-detay" data-odeme-panel="kapida" <%= form.odeme === 'kapida' ? '' : 'hidden' %>>
+            <p class="mb-0"><i class="bi bi-cash-coin text-danger me-1"></i> Ödemeyi ürünü teslim alırken kuryeye nakit veya kartla yapabilirsiniz. Kapıda ödeme yalnızca adrese teslimde geçerlidir.</p>
+          </div>
+          <div class="odeme-detay" data-odeme-panel="havale" <%= form.odeme === 'havale' ? '' : 'hidden' %>>
+            <p class="mb-1"><i class="bi bi-bank text-danger me-1"></i> Sipariş numaranızı açıklamaya yazarak 24 saat içinde aşağıdaki hesaba ödeme yapın:</p>
+            <p class="mb-0 small text-secondary">Örnek Bankası · CompMarkt Bilişim A.Ş. · TR00 0000 0000 0000 0000 0000 00 <em>(ders projesi, örnek IBAN)</em></p>
+          </div>
+        </section>
+
+        <section class="kart p-4 odeme-bolum">
+          <label class="form-label" for="siparis_notu">Sipariş notu <small class="text-secondary fw-normal">(isteğe bağlı)</small></label>
+          <textarea class="form-control" id="siparis_notu" name="siparis_notu" rows="2" maxlength="500" placeholder="Ör. Zili çalmayın, kapıya bırakın."><%= form.siparis_notu || '' %></textarea>
+        </section>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="kart p-4 ozet-kutu">
+          <h2 class="h5 fw-bold mb-3">Sipariş özeti <small class="text-secondary fw-normal">(<%= sepet.adet %> ürün)</small></h2>
+          <ul class="odeme-urunler">
+            <% sepet.kalemler.forEach(k => { %>
+              <li>
+                <span class="ou-gorsel"><%- urunGorseli(k.resim, k.ad, k.ikon) %><b><%= k.adet %></b></span>
+                <span class="ou-ad"><%= k.ad %></span>
+                <span class="ou-fiyat">₺<%= tl(k.satirToplam) %></span>
+              </li>
+            <% }) %>
+          </ul>
+          <div class="ozet-satir"><span>Ara toplam</span><span>₺<%= tl(sepet.araToplam) %></span></div>
+          <div class="ozet-satir"><span>Kargo</span><span data-ozet-kargo><%- kargo ? '₺' + tl(kargo) : '<strong class="text-success">Ücretsiz</strong>' %></span></div>
+          <div class="ozet-satir toplam"><strong>Toplam</strong><span data-ozet-toplam data-ara="<%= sepet.araToplam %>"><%- fiyatHtml(toplam, 'fiyat-orta') %></span></div>
+          <div class="small text-secondary mb-3">KDV dahil</div>
+
+          <div class="form-check mb-3 small">
+            <input class="form-check-input <%= alan('sozlesme') %>" type="checkbox" name="sozlesme" value="1" id="sozlesme" required>
+            <label class="form-check-label" for="sozlesme"><a href="/on-bilgilendirme-formu" target="_blank" rel="noopener" class="text-danger">Ön bilgilendirme formunu</a> ve <a href="/mesafeli-satis-sozlesmesi" target="_blank" rel="noopener" class="text-danger">mesafeli satış sözleşmesini</a> okudum, onaylıyorum.</label>
+            <% if (hatalar.sozlesme) { %><div class="invalid-feedback d-block"><%= hatalar.sozlesme %></div><% } %>
+          </div>
+          <button class="btn btn-cm btn-buyuk w-100" type="submit" data-gonder-kilit><i class="bi bi-lock-fill me-1"></i> Siparişi onayla</button>
+          <div class="odeme-guven"><i class="bi bi-shield-lock"></i> Kart bilgileri saklanmaz · Ders projesidir, gerçek ödeme alınmaz</div>
+          <a href="/sepet" class="btn btn-cizgi w-100 mt-3"><i class="bi bi-arrow-left me-1"></i> Sepete dön</a>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+<%- include('partials/alt') %>

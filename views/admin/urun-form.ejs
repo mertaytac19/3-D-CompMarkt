@@ -1,0 +1,150 @@
+<%- include('_ust') %>
+<%
+  const yeni = !urun.id;
+  const eylem = yeni ? '/admin/urunler/yeni' : `/admin/urunler/${urun.id}/duzenle`;
+  const h = ad => hatalar[ad] ? 'is-invalid' : '';
+  const hata = ad => hatalar[ad] ? `<div class="invalid-feedback">${kacis(hatalar[ad])}</div>` : '';
+%>
+<a href="/admin/urunler" class="small text-secondary d-inline-block mb-3"><i class="bi bi-arrow-left"></i> Ürünlere dön</a>
+<% if (Object.keys(hatalar).length) { %>
+  <div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-1"></i> Formda <%= Object.keys(hatalar).length %> hata var, lütfen işaretli alanları düzeltin.</div>
+<% } %>
+
+<!-- Dosya yüklemeli formlarda CSRF token adreste gönderilir (multer gövdeyi okumadan önce doğrulanır) -->
+<form action="<%= eylem %>?_csrf=<%= encodeURIComponent(csrfToken) %>" method="post" enctype="multipart/form-data" novalidate>
+  <div class="row g-3">
+    <div class="col-xl-8">
+      <section class="form-bolum">
+        <h2>Temel bilgiler</h2>
+        <div class="mb-3">
+          <label class="form-label" for="ad">Ürün adı</label>
+          <input class="form-control <%= h('ad') %>" id="ad" name="ad" value="<%= urun.ad %>" maxlength="200" required data-slug-kaynak>
+          <%- hata('ad') %>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="slug">Bağlantı (slug)</label>
+          <input class="form-control" id="slug" name="slug" value="<%= urun.slug || '' %>" maxlength="200" placeholder="Boş bırakılırsa ürün adından otomatik üretilir" data-slug-hedef>
+          <div class="slug-onizleme">/urun/<b data-slug-onizleme><%= urun.slug || '' %></b></div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="kategori_id">Kategori</label>
+            <select class="form-select <%= h('kategori_id') %>" id="kategori_id" name="kategori_id" required>
+              <option value="">Seçin…</option>
+              <% kategoriListesi.forEach(k => { %><option value="<%= k.id %>" <%= urun.kategori_id === k.id ? 'selected' : '' %>><%= k.ad %></option><% }) %>
+            </select>
+            <%- hata('kategori_id') %>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="marka">Marka</label>
+            <input class="form-control <%= h('marka') %>" id="marka" name="marka" value="<%= urun.marka %>" maxlength="60" required>
+            <%- hata('marka') %>
+          </div>
+        </div>
+        <div class="mt-3">
+          <label class="form-label" for="kisa_aciklama">Kısa açıklama</label>
+          <input class="form-control" id="kisa_aciklama" name="kisa_aciklama" value="<%= urun.kisa_aciklama || '' %>" maxlength="300">
+          <div class="form-text">Ürün sayfasında başlığın altında ve arama motoru açıklamasında görünür.</div>
+        </div>
+        <div class="mt-3">
+          <label class="form-label" for="aciklama">Detaylı açıklama</label>
+          <textarea class="form-control" id="aciklama" name="aciklama" rows="6"><%= urun.aciklama || '' %></textarea>
+          <div class="form-text">Paragrafları boş satırla ayırın. HTML kullanılamaz.</div>
+        </div>
+      </section>
+
+      <section class="form-bolum">
+        <h2>Özellikler</h2>
+        <div class="row g-3">
+          <div class="col-md-5">
+            <label class="form-label" for="one_cikanlar">Öne çıkanlar <small class="text-secondary">(en fazla 4 satır)</small></label>
+            <textarea class="form-control" id="one_cikanlar" name="one_cikanlar" rows="6" placeholder="16 GB GDDR7 bellek&#10;DLSS 4 desteği"><%= urun.one_metin %></textarea>
+          </div>
+          <div class="col-md-7">
+            <label class="form-label" for="ozellikler">Teknik özellikler <small class="text-secondary">(her satır "Ad: Değer")</small></label>
+            <textarea class="form-control font-monospace small" id="ozellikler" name="ozellikler" rows="6" placeholder="Soket: AM5&#10;Bellek tipi: DDR5"><%= urun.ozellik_metin %></textarea>
+            <div class="form-text">3D sepetteki uyumluluk kontrolü <b>Soket</b>, <b>Bellek tipi</b>, <b>Bellek yuvası</b>, <b>Kapasite</b>, <b>Güç</b>, <b>Önerilen güç kaynağı</b> satırlarını kullanır.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-bolum">
+        <h2>Görseller</h2>
+        <div class="row g-3 align-items-start">
+          <div class="col-md-4">
+            <label class="form-label">Ana görsel</label>
+            <div class="mevcut-gorsel mb-2"><%- urunGorseli(urun.resim, urun.ad || 'Ürün görseli', 'image') %></div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label" for="resim"><%= urun.resim ? 'Ana görseli değiştir' : 'Ana görsel yükle' %></label>
+            <div class="yukleme-alani <%= hatalar.resim ? 'border-danger' : '' %>">
+              <input type="file" id="resim" name="resim" accept="image/jpeg,image/png,image/webp" data-onizleme="resimOnizleme">
+              <i class="bi bi-cloud-arrow-up"></i>
+              <div class="fw-semibold">Dosya seçin veya buraya sürükleyin</div>
+              <div class="small text-secondary">JPG, PNG veya WEBP · en fazla <%= config.yukleme.maxMB %> MB</div>
+            </div>
+            <% if (hatalar.resim) { %><div class="text-danger small mt-1"><%= hatalar.resim %></div><% } %>
+            <div class="onizlemeler" id="resimOnizleme"></div>
+          </div>
+        </div>
+        <hr>
+        <label class="form-label" for="ek_resimler">Ek görseller <small class="text-secondary">(galeri, en fazla 6 dosya)</small></label>
+        <% if (ekResimler.length) { %>
+          <div class="d-flex flex-wrap gap-3 mb-3">
+            <% ekResimler.forEach(r => { %>
+              <div class="ek-gorsel">
+                <div class="mevcut-gorsel"><%- urunGorseli(r.dosya, 'Ek görsel', 'image') %></div>
+                <label><input class="form-check-input mt-0" type="checkbox" name="sil_resim" value="<%= r.id %>"> Kaldır</label>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+        <div class="yukleme-alani">
+          <input type="file" id="ek_resimler" name="ek_resimler" accept="image/jpeg,image/png,image/webp" multiple data-onizleme="ekOnizleme">
+          <i class="bi bi-images"></i>
+          <div class="fw-semibold">Birden fazla görsel seçebilirsiniz</div>
+          <div class="small text-secondary">JPG, PNG veya WEBP · dosya başına en fazla <%= config.yukleme.maxMB %> MB</div>
+        </div>
+        <div class="onizlemeler" id="ekOnizleme"></div>
+      </section>
+    </div>
+
+    <div class="col-xl-4">
+      <section class="form-bolum">
+        <h2>Fiyat ve stok</h2>
+        <div class="mb-3">
+          <label class="form-label" for="fiyat">Satış fiyatı (₺)</label>
+          <input class="form-control <%= h('fiyat') %>" id="fiyat" name="fiyat" value="<%= urun.fiyat %>" inputmode="decimal" required placeholder="32499,90">
+          <%- hata('fiyat') %>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="eski_fiyat">Eski fiyat (₺) <small class="text-secondary">— indirim için</small></label>
+          <input class="form-control <%= h('eski_fiyat') %>" id="eski_fiyat" name="eski_fiyat" value="<%= urun.eski_fiyat ?? '' %>" inputmode="decimal" placeholder="Boş bırakılabilir">
+          <%- hata('eski_fiyat') %>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="stok">Stok adedi</label>
+          <input class="form-control <%= h('stok') %>" id="stok" name="stok" type="number" min="0" max="100000" value="<%= urun.stok ?? 0 %>" required>
+          <%- hata('stok') %>
+        </div>
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" role="switch" id="aktif" name="aktif" value="1" <%= urun.aktif ? 'checked' : '' %>>
+          <label class="form-check-label" for="aktif">Sitede yayında</label>
+        </div>
+      </section>
+      <% if (!yeni) { %>
+        <section class="form-bolum">
+          <h2>Bağlantılar</h2>
+          <a href="/urun/<%= urun.slug %>" target="_blank" rel="noopener" class="btn btn-cizgi w-100 mb-2"><i class="bi bi-box-arrow-up-right me-1"></i> Ürün sayfasını aç</a>
+          <div class="small text-secondary">Ürün kodu: CM-<%= String(urun.id).padStart(5, '0') %></div>
+        </section>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="form-alt-cubuk">
+    <a href="/admin/urunler" class="btn btn-cizgi">Vazgeç</a>
+    <button class="btn btn-cm px-4" type="submit"><i class="bi bi-check-lg me-1"></i> <%= yeni ? 'Ürünü ekle' : 'Değişiklikleri kaydet' %></button>
+  </div>
+</form>
+<%- include('_alt') %>

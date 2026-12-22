@@ -1,0 +1,95 @@
+<%- include('partials/ust') %>
+<div class="container pb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb kirinti">
+      <li class="breadcrumb-item"><a href="/">Ana sayfa</a></li>
+      <li class="breadcrumb-item active" aria-current="page"><%= kategori.ad %></li>
+    </ol>
+  </nav>
+
+  <div class="kategori-ust">
+    <div class="k-ikon"><i class="bi bi-<%= kategori.ikon %>"></i></div>
+    <div style="position:relative;z-index:1">
+      <h1 class="sayfa-baslik"><%= kategori.ad %></h1>
+      <p class="sayfa-alt mb-0"><%= kategori.aciklama %> · <%= aralik.toplam %> ürün<% if (aralik.enDusuk) { %>, ₺<%= tl(aralik.enDusuk) %> - ₺<%= tl(aralik.enYuksek) %> arası<% } %></p>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <aside class="col-lg-3">
+      <button class="btn btn-cizgi w-100 d-lg-none mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#filtreler" aria-expanded="false" aria-controls="filtreler">
+        <i class="bi bi-sliders me-1"></i> Filtrele<% if (filtreVar) { %> <span class="badge text-bg-danger ms-1">aktif</span><% } %>
+      </button>
+      <div class="collapse d-lg-block" id="filtreler">
+        <form class="filtre-kutu" method="get" action="/kategori/<%= kategori.slug %>" data-filtre>
+          <input type="hidden" name="sirala" value="<%= filtre.sirala %>">
+          <div class="filtre-grup">
+            <h6>Marka</h6>
+            <% markalar.forEach(m => { const id = 'marka-' + m.marka.replace(/\W/g, ''); %>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="marka" value="<%= m.marka %>" id="<%= id %>" <%= filtre.markalar.includes(m.marka) ? 'checked' : '' %>>
+                <label class="form-check-label" for="<%= id %>"><span><%= m.marka %></span><small><%= m.adet %></small></label>
+              </div>
+            <% }) %>
+          </div>
+          <div class="filtre-grup">
+            <h6>Fiyat (₺)</h6>
+            <div class="d-flex gap-2 align-items-center">
+              <input class="form-control form-control-sm" type="number" name="min" min="0" step="1" placeholder="En az" value="<%= filtre.min ?? '' %>" aria-label="En düşük fiyat">
+              <span>-</span>
+              <input class="form-control form-control-sm" type="number" name="max" min="0" step="1" placeholder="En çok" value="<%= filtre.max ?? '' %>" aria-label="En yüksek fiyat">
+            </div>
+            <button class="btn btn-koyu btn-sm w-100 mt-2" type="submit">Fiyatı uygula</button>
+          </div>
+          <div class="filtre-grup">
+            <h6>Durum</h6>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" name="stokta" value="1" id="stokta" <%= filtre.stokta ? 'checked' : '' %>>
+              <label class="form-check-label" for="stokta">Sadece stoktakiler</label>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" name="indirimli" value="1" id="indirimli" <%= filtre.indirimli ? 'checked' : '' %>>
+              <label class="form-check-label" for="indirimli">İndirimli ürünler</label>
+            </div>
+          </div>
+          <% if (filtreVar) { %>
+            <a class="btn btn-link text-danger p-0 mt-2" href="/kategori/<%= kategori.slug %>"><i class="bi bi-x-circle"></i> Filtreleri temizle</a>
+          <% } %>
+        </form>
+      </div>
+    </aside>
+
+    <div class="col-lg-9">
+      <form class="siralama-cubugu" method="get" action="/kategori/<%= kategori.slug %>" data-filtre>
+        <% filtre.markalar.forEach(m => { %><input type="hidden" name="marka" value="<%= m %>"><% }) %>
+        <% if (filtre.min !== null) { %><input type="hidden" name="min" value="<%= filtre.min %>"><% } %>
+        <% if (filtre.max !== null) { %><input type="hidden" name="max" value="<%= filtre.max %>"><% } %>
+        <% if (filtre.stokta) { %><input type="hidden" name="stokta" value="1"><% } %>
+        <% if (filtre.indirimli) { %><input type="hidden" name="indirimli" value="1"><% } %>
+        <div class="sonuc"><strong><%= urunler.length %></strong> ürün listeleniyor
+          <% filtre.markalar.forEach(m => { %> <span class="etiket-filtre ms-1"><%= m %></span><% }) %>
+        </div>
+        <label class="d-flex align-items-center gap-2 mb-0">
+          <span class="small text-secondary text-nowrap">Sırala:</span>
+          <select class="form-select" name="sirala" aria-label="Sıralama">
+            <% Object.entries(SIRALAMALAR).forEach(([k, s]) => { %><option value="<%= k %>" <%= filtre.sirala === k ? 'selected' : '' %>><%= s.ad %></option><% }) %>
+          </select>
+        </label>
+      </form>
+
+      <% if (urunler.length) { %>
+        <div class="urun-izgara">
+          <% urunler.forEach(u => { %><%- include('partials/urun-kart', { u }) %><% }) %>
+        </div>
+      <% } else { %>
+        <div class="bos-durum">
+          <i class="bi bi-funnel"></i>
+          <h2>Bu filtrelere uygun ürün yok</h2>
+          <p>Filtreleri gevşetmeyi ya da temizlemeyi deneyin.</p>
+          <a href="/kategori/<%= kategori.slug %>" class="btn btn-cm">Filtreleri temizle</a>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('partials/alt') %>

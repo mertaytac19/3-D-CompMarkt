@@ -1,0 +1,36 @@
+<%
+  const indirim = indirimYuzde(u.fiyat, u.eski_fiyat);
+  const one = jsonDizi(u.one_cikanlar).slice(0, 3);
+  const stokSinif = u.stok <= 0 ? 'stok-yok' : (u.stok <= 5 ? 'stok-az' : 'stok-var');
+  const stokMetin = u.stok <= 0 ? 'Stokta yok' : (u.stok <= 5 ? 'Son ' + u.stok + ' ürün' : 'Stokta, yarın kargoda');
+%>
+<article class="urun-kart">
+  <a href="/urun/<%= u.slug %>" class="uk-gorsel" tabindex="-1" aria-hidden="true">
+    <% if (indirim) { %><span class="rozet-indirim">%<%= indirim %></span><% } %>
+    <%- urunGorseli(u.resim, u.ad, u.ikon) %>
+  </a>
+  <% const favoride = favoriler.includes(u.id); %>
+  <form action="/favori/<%= u.id %>" method="post" class="favori-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button type="submit" class="favori-btn <%= favoride ? 'aktif' : '' %>" aria-pressed="<%= favoride %>" aria-label="<%= favoride ? 'Favorilerden çıkar' : 'Favorilere ekle' %>" title="<%= favoride ? 'Favorilerden çıkar' : 'Favorilere ekle' %>"><i class="bi bi-heart<%= favoride ? '-fill' : '' %>"></i></button>
+  </form>
+  <div class="uk-govde">
+    <span class="uk-marka"><%= u.marka %></span>
+    <h3 class="uk-ad"><a href="/urun/<%= u.slug %>"><%= u.ad %></a></h3>
+    <% if (one.length) { %>
+      <ul class="uk-ozellik"><% one.forEach(o => { %><li><%= o %></li><% }) %></ul>
+    <% } %>
+    <div class="uk-alt">
+      <div>
+        <% if (indirim) { %><del class="eski-fiyat">₺<%= tl(u.eski_fiyat) %></del><% } %>
+        <%- fiyatHtml(u.fiyat) %>
+        <div class="stok <%= stokSinif %>"><%= stokMetin %></div>
+      </div>
+      <form action="/sepet/ekle" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="urun_id" value="<%= u.id %>">
+        <button class="sepet-btn" type="submit" <%= u.stok > 0 ? '' : 'disabled' %> aria-label="<%= u.ad %> ürününü sepete ekle" title="Sepete ekle"><i class="bi bi-cart-plus"></i></button>
+      </form>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,51 @@
+<%- include('_ust') %>
+<% const yeni = !kategori.id; %>
+<a href="/admin/kategoriler" class="small text-secondary d-inline-block mb-3"><i class="bi bi-arrow-left"></i> Kategorilere dön</a>
+<form action="<%= yeni ? '/admin/kategoriler/yeni' : '/admin/kategoriler/' + kategori.id + '/duzenle' %>" method="post" novalidate style="max-width:860px">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <section class="form-bolum">
+    <h2>Kategori bilgileri</h2>
+    <div class="row g-3">
+      <div class="col-md-8">
+        <label class="form-label" for="ad">Kategori adı</label>
+        <input class="form-control <%= hatalar.ad ? 'is-invalid' : '' %>" id="ad" name="ad" value="<%= kategori.ad %>" maxlength="80" required data-slug-kaynak>
+        <% if (hatalar.ad) { %><div class="invalid-feedback"><%= hatalar.ad %></div><% } %>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="sira">Menü sırası</label>
+        <input class="form-control" id="sira" name="sira" type="number" value="<%= kategori.sira %>">
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="slug">Bağlantı (slug)</label>
+        <input class="form-control" id="slug" name="slug" value="<%= kategori.slug %>" maxlength="100" placeholder="Boş bırakılırsa addan üretilir" data-slug-hedef>
+        <div class="slug-onizleme">/kategori/<b data-slug-onizleme><%= kategori.slug %></b></div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="parca_turu">Parça türü (3D sepet)</label>
+        <select class="form-select" id="parca_turu" name="parca_turu">
+          <% Object.entries(PARCA_TURLERI).forEach(([k, ad]) => { %><option value="<%= k %>" <%= kategori.parca_turu === k ? 'selected' : '' %>><%= ad %></option><% }) %>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="aciklama">Kısa açıklama</label>
+        <input class="form-control" id="aciklama" name="aciklama" value="<%= kategori.aciklama || '' %>" maxlength="255">
+      </div>
+    </div>
+  </section>
+  <section class="form-bolum">
+    <h2>Menü ikonu</h2>
+    <div class="ikon-secici" role="radiogroup" aria-label="İkon">
+      <% IKONLAR.forEach(i => { %>
+        <span>
+          <input type="radio" name="ikon" id="ikon-<%= i %>" value="<%= i %>" <%= kategori.ikon === i ? 'checked' : '' %>>
+          <label for="ikon-<%= i %>" title="<%= i %>"><i class="bi bi-<%= i %>"></i><span class="visually-hidden"><%= i %></span></label>
+        </span>
+      <% }) %>
+    </div>
+  </section>
+  <div class="form-alt-cubuk">
+    <a href="/admin/kategoriler" class="btn btn-cizgi">Vazgeç</a>
+    <button class="btn btn-cm px-4" type="submit"><i class="bi bi-check-lg me-1"></i> <%= yeni ? 'Kategoriyi ekle' : 'Kaydet' %></button>
+  </div>
+</form>
+<%- include('_alt') %>

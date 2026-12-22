@@ -1,0 +1,8 @@
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb kirinti">
+    <li class="breadcrumb-item"><a href="/">Ana sayfa</a></li>
+    <li class="breadcrumb-item"><a href="/hesabim">Hesabım</a></li>
+    <% if (typeof ustSayfa !== 'undefined' && ustSayfa) { %><li class="breadcrumb-item"><a href="<%= ustSayfa.adres %>"><%= ustSayfa.ad %></a></li><% } %>
+    <li class="breadcrumb-item active" aria-current="page"><%= sayfaBasligi %></li>
+  </ol>
+</nav>

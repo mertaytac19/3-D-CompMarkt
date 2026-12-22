@@ -1,0 +1,58 @@
+<%- include('_ust') %>
+<section class="form-bolum">
+  <h2>Görsel yükle</h2>
+  <p class="small text-secondary">Buradan yüklenen görseller sitedeki galeride <strong>Öne çıkanlar</strong> olarak en başta gösterilir. Ürün fotoğrafları (ana ve ek görseller) galeriye kendiliğinden eklenir; onları ürün düzenleme sayfasından yönetebilirsiniz. <a href="/galeri" target="_blank" class="text-danger">Galeriyi gör</a></p>
+  <!-- multipart formda CSRF token adreste gönderilir -->
+  <form action="/admin/galeri/yukle?_csrf=<%= encodeURIComponent(csrfToken) %>" method="post" enctype="multipart/form-data">
+    <div class="row g-3">
+      <div class="col-lg-5">
+        <div class="yukleme-alani h-100 d-flex flex-column justify-content-center">
+          <input type="file" name="resimler" accept="image/jpeg,image/png,image/webp" multiple required data-onizleme="galeriOnizleme" aria-label="Görsel seç">
+          <i class="bi bi-cloud-arrow-up"></i>
+          <div class="fw-semibold">Görselleri seçin veya sürükleyin</div>
+          <div class="small text-secondary">Tek seferde en fazla 8 dosya · JPG, PNG, WEBP · dosya başına <%= config.yukleme.maxMB %> MB</div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="mb-2">
+          <label class="form-label" for="g_baslik">Başlık <small class="text-secondary">(boşsa dosya adı kullanılır)</small></label>
+          <input class="form-control" id="g_baslik" name="baslik" maxlength="150">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="g_aciklama">Açıklama</label>
+          <input class="form-control" id="g_aciklama" name="aciklama" maxlength="300">
+        </div>
+        <div class="onizlemeler mb-3" id="galeriOnizleme"></div>
+        <button class="btn btn-cm" type="submit"><i class="bi bi-upload me-1"></i> Yükle</button>
+        <span class="small text-secondary ms-2">Dosya içeriği (imza baytları) sunucuda ayrıca kontrol edilir.</span>
+      </div>
+    </div>
+  </form>
+</section>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h2 class="h6 fw-bold mb-0"><%= resimler.length %> görsel</h2>
+  <a href="/galeri" target="_blank" class="small text-danger">Galeriyi sitede gör <i class="bi bi-box-arrow-up-right"></i></a>
+</div>
+<div class="galeri-yonetim">
+  <% resimler.forEach(r => { %>
+    <article class="galeri-kart">
+      <div class="gk-gorsel"><span class="gk-sira">#<%= r.sira %></span><%- urunGorseli(r.dosya, r.baslik, 'image') %></div>
+      <form class="duzenle" action="/admin/galeri/<%= r.id %>/duzenle" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input class="form-control fw-semibold" name="baslik" value="<%= r.baslik %>" maxlength="150" aria-label="Başlık" required>
+        <input class="form-control" name="aciklama" value="<%= r.aciklama || '' %>" maxlength="300" placeholder="Açıklama" aria-label="Açıklama">
+        <div class="d-flex gap-2 align-items-center mt-auto">
+          <label class="small text-secondary" for="sira-<%= r.id %>">Sıra</label>
+          <input class="form-control" style="width:70px" type="number" id="sira-<%= r.id %>" name="sira" value="<%= r.sira %>">
+          <button class="btn btn-koyu btn-sm ms-auto" type="submit">Kaydet</button>
+        </div>
+      </form>
+      <form action="/admin/galeri/<%= r.id %>/sil" method="post" class="px-3 pb-3" data-onay="Bu görsel galeriden silinsin mi?">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="link-sil small" type="submit"><i class="bi bi-trash3"></i> Sil</button>
+      </form>
+    </article>
+  <% }) %>
+</div>
+<%- include('_alt') %>

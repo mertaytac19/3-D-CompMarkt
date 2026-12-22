@@ -1,0 +1,17 @@
+<%- include('partials/ust') %>
+<div class="container">
+  <div class="hata-sayfa">
+    <div class="hata-kod">4<span>0</span>4</div>
+    <h1 class="sayfa-baslik mt-3">Aradığın sayfa bulunamadı</h1>
+    <p class="sayfa-alt mb-4">Bağlantı değişmiş ya da ürün kaldırılmış olabilir. Aramayı deneyebilir veya kategorilere göz atabilirsin.</p>
+    <form class="arama mx-auto mb-4" action="/ara" method="get" role="search" style="max-width:520px;box-shadow:0 0 0 1px var(--cm-cizgi)">
+      <input type="search" name="q" placeholder="Ürün ara..." aria-label="Ürün ara" minlength="2" required>
+      <button type="submit" aria-label="Ara"><i class="bi bi-search"></i></button>
+    </form>
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+      <a href="/" class="btn btn-cm"><i class="bi bi-house me-1"></i> Ana sayfa</a>
+      <% kategoriler.slice(0, 4).forEach(k => { %><a href="/kategori/<%= k.slug %>" class="btn btn-cizgi"><i class="bi bi-<%= k.ikon %> me-1"></i><%= k.ad %></a><% }) %>
+    </div>
+  </div>
+</div>
+<%- include('partials/alt') %>

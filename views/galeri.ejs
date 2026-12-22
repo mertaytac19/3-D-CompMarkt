@@ -1,0 +1,78 @@
+<%- include('partials/ust') %>
+<div class="container pb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb kirinti">
+      <li class="breadcrumb-item"><a href="/">Ana sayfa</a></li>
+      <% if (aktifAd) { %>
+        <li class="breadcrumb-item"><a href="/galeri">Galeri</a></li>
+        <li class="breadcrumb-item active" aria-current="page"><%= aktifAd %></li>
+      <% } else { %>
+        <li class="breadcrumb-item active" aria-current="page">Galeri</li>
+      <% } %>
+    </ol>
+  </nav>
+
+  <div class="kategori-ust">
+    <div class="k-ikon"><i class="bi bi-images"></i></div>
+    <div style="position:relative;z-index:1">
+      <h1 class="sayfa-baslik">Galeri<%= aktifAd ? ': ' + aktifAd : '' %></h1>
+      <p class="sayfa-alt mb-0"><%= aktifAd ? resimler.length + ' fotoğraf (galeride toplam ' + toplamFoto + ')' : toplamFoto + ' fotoğraf · ' + urunSayisi + ' ürün' %> · Büyütmek için bir görsele tıklayın, ok tuşlarıyla gezinin.</p>
+    </div>
+  </div>
+
+  <nav class="galeri-filtre" aria-label="Galeri filtresi">
+    <a href="/galeri" class="<%= aktifFiltre ? '' : 'aktif' %>" <%- aktifFiltre ? '' : 'aria-current="page"' %>><i class="bi bi-grid-3x3-gap"></i>Tümü <small><%= toplamFoto %></small></a>
+    <% if (oneCikanSayi) { %>
+      <a href="/galeri?kategori=one-cikanlar" class="<%= aktifFiltre === 'one-cikanlar' ? 'aktif' : '' %>" <%- aktifFiltre === 'one-cikanlar' ? 'aria-current="page"' : '' %>><i class="bi bi-star"></i>Öne çıkanlar <small><%= oneCikanSayi %></small></a>
+    <% } %>
+    <% filtreler.forEach(k => { %>
+      <a href="/galeri?kategori=<%= k.slug %>" class="<%= aktifFiltre === k.slug ? 'aktif' : '' %>" <%- aktifFiltre === k.slug ? 'aria-current="page"' : '' %>><i class="bi bi-<%= k.ikon %>"></i><%= k.ad %> <small><%= k.adet %></small></a>
+    <% }) %>
+  </nav>
+
+  <% if (resimler.length) { %>
+    <div class="galeri-izgara">
+      <% resimler.forEach(r => { %>
+        <button type="button" class="galeri-oge" data-buyuk="<%= r.dosya %>" data-baslik="<%= r.baslik %>" data-aciklama="<%= r.aciklama || '' %>"
+                data-url="<%= r.urun ? '/urun/' + r.urun.slug : '' %>" data-fiyat="<%= r.urun ? '₺' + tl(r.urun.fiyat) : '' %>" aria-label="<%= r.baslik %> görselini büyüt">
+          <span class="buyut"><i class="bi bi-arrows-fullscreen"></i></span>
+          <% if (r.oneCikan) { %><span class="go-rozet"><i class="bi bi-star-fill"></i> Öne çıkan</span><% } %>
+          <div class="go-gorsel"><img src="<%= r.dosya %>" alt="<%= r.baslik %>" loading="lazy" decoding="async"></div>
+          <div class="go-bilgi">
+            <% if (r.urun) { %><small class="go-kategori"><i class="bi bi-<%= r.urun.ikon %>"></i> <%= r.urun.kategori %></small><% } %>
+            <strong><%= r.baslik %></strong>
+            <% if (r.oneCikan && r.aciklama) { %><span><%= kisalt(r.aciklama, 90) %></span><% } %>
+            <% if (r.urun) { %><span class="go-fiyat">₺<%= tl(r.urun.fiyat) %></span><% } %>
+          </div>
+        </button>
+      <% }) %>
+    </div>
+
+    <div class="modal fade isik-kutusu" id="isikKutusu" tabindex="-1" aria-labelledby="ikBaslik" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+          <div class="ik-gorsel">
+            <img id="ikResim" src="" alt="">
+            <button type="button" class="ik-ok ik-onceki" aria-label="Önceki görsel"><i class="bi bi-chevron-left"></i></button>
+            <button type="button" class="ik-ok ik-sonraki" aria-label="Sonraki görsel"><i class="bi bi-chevron-right"></i></button>
+          </div>
+          <div class="ik-alt">
+            <div><strong id="ikBaslik"></strong><div class="small text-secondary" id="ikAciklama"></div></div>
+            <div class="d-flex align-items-center gap-3">
+              <strong class="ik-fiyat text-nowrap" id="ikFiyat"></strong>
+              <a class="btn btn-cm btn-sm text-nowrap" id="ikUrun" href="#" hidden>Ürüne git <i class="bi bi-arrow-right"></i></a>
+              <span class="small text-secondary text-nowrap" id="ikSayac"></span><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% } else { %>
+    <div class="bos-durum">
+      <i class="bi bi-image"></i>
+      <h2>Bu bölümde fotoğraf yok</h2>
+      <p>Yönetim panelinden fotoğraf yüklendiğinde veya ürün eklendiğinde burada görünecek.</p>
+      <a href="/galeri" class="btn btn-cm">Tüm galeri</a>
+    </div>
+  <% } %>
+</div>
+<%- include('partials/alt') %>

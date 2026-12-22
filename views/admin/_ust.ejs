@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= sayfaBasligi %> | CompMarkt Yönetim</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/vendor/fonts/700.css">
+  <link rel="stylesheet" href="/vendor/fonts/800.css">
+  <link rel="stylesheet" href="/vendor/fonts/800-italic.css">
+  <link rel="stylesheet" href="<%= varlik('/css/site.css') %>">
+  <link rel="stylesheet" href="<%= varlik('/css/admin.css') %>">
+</head>
+<body class="admin-govde">
+<%- include('../partials/bildirim') %>
+<%
+  const menu = [
+    { yol: '/', ad: 'Pano', ikon: 'speedometer2' },
+    { yol: '/siparisler', ad: 'Siparişler', ikon: 'receipt', rozet: yeniSiparis, rozetBaslik: 'yeni sipariş' },
+    { yol: '/urunler', ad: 'Ürünler', ikon: 'box-seam' },
+    { yol: '/kategoriler', ad: 'Kategoriler', ikon: 'grid' },
+    { yol: '/haberler', ad: 'Haberler', ikon: 'megaphone' },
+    { yol: '/galeri', ad: 'Galeri', ikon: 'images' },
+    { yol: '/sorular', ad: 'Soru & cevap', ikon: 'chat-square-text', rozet: cevapsizSoru, rozetBaslik: 'cevapsız soru' },
+    { yol: '/mesajlar', ad: 'Mesajlar', ikon: 'envelope', rozet: okunmamisMesaj, rozetBaslik: 'okunmamış mesaj' },
+    { yol: '/kullanicilar', ad: 'Kullanıcılar', ikon: 'people' }
+  ];
+  const aktifMi = y => y === '/' ? adminYol === '/' : adminYol.startsWith(y);
+%>
+<div class="admin-sarmal">
+  <aside class="admin-yan offcanvas-lg offcanvas-start" tabindex="-1" id="adminMenu" aria-label="Yönetim menüsü">
+    <div class="admin-logo">
+      <a href="/admin" class="logo"><span class="logo-comp">Comp</span><span class="logo-markt">Markt</span></a>
+      <span class="admin-rozet">Yönetim</span>
+      <button type="button" class="btn-close btn-close-white ms-auto d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#adminMenu" aria-label="Kapat"></button>
+    </div>
+    <nav class="admin-nav">
+      <% menu.forEach(m => { %>
+        <a href="/admin<%= m.yol === '/' ? '' : m.yol %>" class="<%= aktifMi(m.yol) ? 'aktif' : '' %>" <%= aktifMi(m.yol) ? 'aria-current=page' : '' %>>
+          <i class="bi bi-<%= m.ikon %>"></i><span><%= m.ad %></span>
+          <% if (m.rozet) { %><span class="nav-rozet" title="<%= m.rozet %> <%= m.rozetBaslik %>"><%= m.rozet %></span><% } %>
+        </a>
+      <% }) %>
+    </nav>
+    <div class="admin-yan-alt">
+      <div class="small text-secondary mb-2"><span class="nabiz d-inline-block me-1"></span> Sitede <strong class="text-dark" data-canli="online"><%= istatistik.online %></strong> kişi çevrimiçi</div>
+      <a href="/" class="btn btn-cizgi btn-sm w-100" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i> Siteyi görüntüle</a>
+    </div>
+  </aside>
+
+  <div class="admin-ana">
+    <header class="admin-ust">
+      <button class="btn-ikon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#adminMenu" aria-controls="adminMenu" aria-label="Menüyü aç"><i class="bi bi-list"></i></button>
+      <h1><%= sayfaBasligi %></h1>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <span class="d-none d-sm-inline small text-secondary"><i class="bi bi-person-badge"></i> <%= kullanici.ad %></span>
+        <form action="/cikis" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-cizgi btn-sm" type="submit"><i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Çıkış</span></button>
+        </form>
+      </div>
+    </header>
+    <main class="admin-icerik" id="icerik">

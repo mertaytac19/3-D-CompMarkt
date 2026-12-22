@@ -1,0 +1,26 @@
+<%- include('partials/ust') %>
+<% const ustSayfa = { adres: '/hesabim/siparisler', ad: 'Siparişlerim' }; %>
+<div class="container pb-4">
+  <%- include('partials/hesap-ust', { ustSayfa }) %>
+  <div class="row g-3">
+    <div class="col-lg-3"><%- include('partials/hesap-menu') %></div>
+    <div class="col-lg-9">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+          <h1 class="sayfa-baslik">Sipariş <%= siparis.siparis_no %></h1>
+          <p class="sayfa-alt mb-0"><%= tarih(siparis.olusturma, true) %> · <span class="durum <%= DURUMLAR[siparis.durum].sinif %>"><%= DURUMLAR[siparis.durum].ad %></span></p>
+        </div>
+        <% if (siparis.durum === 'alindi') { %>
+          <form action="/hesabim/siparisler/<%= siparis.siparis_no %>/iptal" method="post" data-onay="Siparişi iptal etmek istediğinize emin misiniz? Bu işlem geri alınamaz.">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="btn btn-cizgi btn-sm text-danger" type="submit"><i class="bi bi-x-circle me-1"></i> Siparişi iptal et</button>
+          </form>
+        <% } else if (siparis.durum === 'teslim') { %>
+          <a href="/iletisim?konu=<%= encodeURIComponent('İade ve değişim') %>" class="btn btn-cizgi btn-sm"><i class="bi bi-arrow-counterclockwise me-1"></i> İade talebi oluştur</a>
+        <% } %>
+      </div>
+      <%- include('partials/siparis-detay') %>
+    </div>
+  </div>
+</div>
+<%- include('partials/alt') %>

@@ -1,0 +1,195 @@
+<%- include('partials/ust') %>
+
+<section class="hero">
+  <div class="container hero-izgara">
+    <div id="anaKarusel" class="carousel slide hero-karusel" data-bs-ride="carousel" data-bs-interval="6000">
+      <div class="carousel-inner">
+        <% if (banner.gpu) { %>
+        <div class="carousel-item active">
+          <div class="slayt slayt-kirmizi">
+            <div>
+              <span class="slayt-ust">Yeni nesil grafik</span>
+              <h2>RTX 50 serisi<br>stoklarda</h2>
+              <p>GDDR7 bellekli ekran kartlarıyla 1440p ve 4K oyunlarda yüksek kare hızı.</p>
+              <a href="/kategori/<%= banner.gpu.kategori_slug %>" class="btn btn-beyaz btn-buyuk">Ekran kartlarını incele <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+            <a class="slayt-gorsel" href="/urun/<%= banner.gpu.slug %>" aria-label="<%= banner.gpu.ad %>">
+              <span class="cerceve"><%- urunGorseli(banner.gpu.resim, banner.gpu.ad, banner.gpu.ikon, '', false) %></span>
+              <span class="fiyat-etiketi"><small><%= banner.gpu.ad.split(' ').slice(0, 5).join(' ') %></small><%- fiyatHtml(banner.gpu.fiyat, 'fiyat-orta') %></span>
+            </a>
+          </div>
+        </div>
+        <% } %>
+        <% if (banner.cpu) { %>
+        <div class="carousel-item <%= banner.gpu ? '' : 'active' %>">
+          <div class="slayt slayt-gri">
+            <div>
+              <span class="slayt-ust">Oyuncunun işlemcisi</span>
+              <h2>3D V-Cache ile<br>daha fazla FPS</h2>
+              <p>AMD Ryzen X3D işlemciler dev önbellekleriyle oyunlarda fark yaratır.</p>
+              <a href="/urun/<%= banner.cpu.slug %>" class="btn btn-cm btn-buyuk">Hemen incele <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+            <a class="slayt-gorsel" href="/urun/<%= banner.cpu.slug %>" aria-label="<%= banner.cpu.ad %>">
+              <%- urunGorseli(banner.cpu.resim, banner.cpu.ad, banner.cpu.ikon, 'serbest', false) %>
+              <span class="fiyat-etiketi kirmizi"><small><%= banner.cpu.ad.split(' ').slice(0, 4).join(' ') %></small><%- fiyatHtml(banner.cpu.fiyat, 'fiyat-orta') %></span>
+            </a>
+          </div>
+        </div>
+        <% } %>
+        <% if (banner.kasa) { %>
+        <div class="carousel-item <%= banner.gpu || banner.cpu ? '' : 'active' %>">
+          <div class="slayt slayt-beyaz">
+            <div>
+              <span class="slayt-ust">CompMarkt'a özel</span>
+              <h2>Sepetini<br><span style="color:var(--cm-kirmizi)">3D</span> olarak gör</h2>
+              <p>Seçtiğin parçalar sanal kasada birleşsin, eksikleri ve uyumsuzlukları anında gör.</p>
+              <a href="/sepet/3d" class="btn btn-koyu btn-buyuk"><i class="bi bi-badge-3d me-1"></i> 3D Sepeti dene</a>
+            </div>
+            <a class="slayt-gorsel" href="/sepet/3d" aria-label="3D sepet">
+              <%- urunGorseli(banner.kasa.resim, banner.kasa.ad, banner.kasa.ikon, 'serbest', false) %>
+            </a>
+          </div>
+        </div>
+        <% } %>
+      </div>
+      <div class="carousel-indicators mb-2">
+        <% [banner.gpu, banner.cpu, banner.kasa].filter(Boolean).forEach((b, i) => { %>
+          <button type="button" data-bs-target="#anaKarusel" data-bs-slide-to="<%= i %>" class="<%= i === 0 ? 'active' : '' %>" aria-label="Slayt <%= i + 1 %>"></button>
+        <% }) %>
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#anaKarusel" data-bs-slide="prev"><span class="kontrol-daire"><i class="bi bi-chevron-left"></i></span><span class="visually-hidden">Önceki</span></button>
+      <button class="carousel-control-next" type="button" data-bs-target="#anaKarusel" data-bs-slide="next"><span class="kontrol-daire"><i class="bi bi-chevron-right"></i></span><span class="visually-hidden">Sonraki</span></button>
+    </div>
+
+    <div class="hero-yan">
+      <a href="/firsatlar" class="kampanya-kutu kampanya-firsat">
+        <div>
+          <h3>Aralık<br><span>fırsatları</span></h3>
+          <p><%= firsatlar.length %> üründe indirimli fiyatlar, stoklarla sınırlı.</p>
+        </div>
+        <span class="ok">Fırsatları gör <i class="bi bi-arrow-right"></i></span>
+        <i class="bi bi-percent dev-ikon"></i>
+      </a>
+      <a href="/sepet/3d" class="kampanya-kutu kampanya-3d">
+        <div>
+          <h3>Sistemini<br>kendin topla</h3>
+          <p>Uyumluluk kontrolüyle doğru parçaları seç.</p>
+        </div>
+        <span class="ok">3D sepete git <i class="bi bi-arrow-right"></i></span>
+        <i class="bi bi-cpu dev-ikon"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="bolum">
+  <div class="container">
+    <div class="bolum-baslik">
+      <div><h2>Kategoriler</h2><p>Bilgisayarının her parçası için doğru adres.</p></div>
+    </div>
+    <div class="kategori-izgara">
+      <% kategoriVitrini.forEach(k => { %>
+        <a class="kategori-karti" href="/kategori/<%= k.slug %>">
+          <span class="kk-gorsel"><%- urunGorseli(k.resim, k.ad, k.ikon) %></span>
+          <strong><%= k.ad %></strong>
+          <small><%= k.urun_sayisi %> ürün<% if (k.min_fiyat) { %> · ₺<%= Math.floor(k.min_fiyat).toLocaleString('tr-TR') %>'den<% } %></small>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<% if (firsatlar.length) { %>
+<section class="bolum pt-2">
+  <div class="container">
+    <div class="firsat-bolumu">
+      <div class="bolum-baslik">
+        <div>
+          <h2>Haftanın <span class="vurgu">fırsatları</span></h2>
+          <div class="geri-sayim mt-2" data-geri-sayim aria-label="Kampanyanın bitmesine kalan süre">Bitmesine: <b data-g>00</b>g <b data-s>00</b>s <b data-d>00</b>d</div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <a href="/firsatlar" class="tumunu-gor d-none d-sm-inline">Tümünü gör <i class="bi bi-arrow-right"></i></a>
+          <div class="kaydirici-oklar d-none d-md-flex">
+            <button class="kaydirici-ok" type="button" data-kaydir="-1" data-hedef="firsatIz" aria-label="Geri"><i class="bi bi-chevron-left"></i></button>
+            <button class="kaydirici-ok" type="button" data-kaydir="1" data-hedef="firsatIz" aria-label="İleri"><i class="bi bi-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="kaydirici">
+        <div class="kaydirici-iz" id="firsatIz">
+          <% firsatlar.forEach(u => { %><%- include('partials/urun-kart', { u }) %><% }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="bolum">
+  <div class="container">
+    <div class="topla-banner">
+      <div class="topla-sol">
+        <span class="slayt-ust">Yeni özellik</span>
+        <h2 class="mt-2">Parçaları seç,<br>kasada gör</h2>
+        <p>Sepetindeki ekran kartı, işlemci, RAM ve diğer parçalar sanal kasada birleşir. Soket ve bellek uyumu otomatik kontrol edilir.</p>
+        <a href="/sepet/3d" class="btn btn-beyaz btn-buyuk mt-2" style="background:#fff;color:var(--cm-kirmizi)">3D sepeti aç <i class="bi bi-arrow-right ms-1"></i></a>
+      </div>
+      <div class="topla-adimlar">
+        <div class="adim"><div class="adim-ikon"><i class="bi bi-grid-3x3-gap"></i><b>1</b></div><strong>Parçaları seç</strong><span>8 kategoriden bileşenlerini belirle</span></div>
+        <div class="adim"><div class="adim-ikon"><i class="bi bi-cart-plus"></i><b>2</b></div><strong>Sepete ekle</strong><span>Toplam tutarı anında gör</span></div>
+        <div class="adim"><div class="adim-ikon"><i class="bi bi-badge-3d"></i><b>3</b></div><strong>3D önizle</strong><span>Döndür, ayır, uyumluluğu kontrol et</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bolum pt-2">
+  <div class="container">
+    <div class="bolum-baslik">
+      <div><h2>Öne çıkan ürünler</h2><p>Bu hafta en çok incelenen bileşenler.</p></div>
+    </div>
+    <div class="urun-izgara">
+      <% oneCikanlar.forEach(u => { %><%- include('partials/urun-kart', { u }) %><% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="bolum pt-2">
+  <div class="container">
+    <div class="bolum-baslik"><div><h2>Markalar</h2></div></div>
+    <div class="marka-seridi">
+      <% markalar.forEach(m => { %>
+        <a class="marka-cip" href="/ara?q=<%= encodeURIComponent(m.marka) %>"><%= m.marka %><small><%= m.adet %></small></a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<% if (haberler.length) { %>
+<section class="bolum pt-2">
+  <div class="container">
+    <div class="bolum-baslik">
+      <div><h2>Haberler ve duyurular</h2><p>Kampanyalar, yeni ürünler ve donanım rehberleri.</p></div>
+      <a href="/haberler" class="tumunu-gor">Tüm haberler <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3">
+      <% haberler.forEach(h => { %>
+        <div class="col-md-4">
+          <article class="haber-karti">
+            <div class="haber-gorsel"><%- urunGorseli(h.resim, h.baslik, 'newspaper') %></div>
+            <div class="haber-govde">
+              <span class="haber-tarih"><%= tarih(h.olusturma) %></span>
+              <h3><a href="/haberler/<%= h.slug %>"><%= h.baslik %></a></h3>
+              <p><%= kisalt(h.ozet, 120) %></p>
+              <span class="devam">Devamını oku <i class="bi bi-arrow-right"></i></span>
+            </div>
+          </article>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<%- include('partials/alt') %>

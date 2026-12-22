@@ -1,0 +1,171 @@
+<%- include('partials/ust') %>
+<%
+  const indirim = indirimYuzde(urun.fiyat, urun.eski_fiyat);
+  const kalanStok = Math.max(0, urun.stok);
+  const azamiAdet = Math.max(1, Math.min(10, kalanStok));
+  const cevaplanan = sorular.filter(s => s.cevap).length;
+%>
+<div class="container pb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb kirinti">
+      <li class="breadcrumb-item"><a href="/">Ana sayfa</a></li>
+      <li class="breadcrumb-item"><a href="/kategori/<%= urun.kategori_slug %>"><%= urun.kategori_ad %></a></li>
+      <li class="breadcrumb-item active text-truncate" style="max-width:420px" aria-current="page"><%= urun.ad %></li>
+    </ol>
+  </nav>
+
+  <div class="urun-ust">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="urun-galeri">
+          <div class="kucukler" role="list" aria-label="Ürün görselleri">
+            <% gorseller.forEach((g, i) => { if (!gorselVar(g)) return; %>
+              <button type="button" class="kucuk <%= i === 0 ? 'aktif' : '' %>" data-buyuk="<%= g %>" aria-label="Görsel <%= i + 1 %>" role="listitem"><img src="<%= g %>" alt="" loading="lazy"></button>
+            <% }) %>
+          </div>
+          <div class="ana-gorsel" title="Yakınlaştırmak için tıklayın">
+            <% if (indirim) { %><span class="rozet-indirim position-absolute" style="top:10px;left:10px;z-index:2">%<%= indirim %> indirim</span><% } %>
+            <%- urunGorseli(gorseller[0], urun.ad, urun.ikon, '', false) %>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <a class="urun-marka" href="/ara?q=<%= encodeURIComponent(urun.marka) %>"><%= urun.marka %></a>
+        <h1 class="urun-baslik"><%= urun.ad %></h1>
+        <div class="urun-meta">
+          <span>Ürün kodu: <strong>CM-<%= String(urun.id).padStart(5, '0') %></strong></span>
+          <a href="#soru-cevap" class="text-reset" data-sekme-ac="soru-cevap"><i class="bi bi-chat-square-text"></i> <%= sorular.length %> soru · <%= cevaplanan %> cevap</a>
+        </div>
+        <% if (oneCikanlar.length) { %>
+          <ul class="one-cikan-liste">
+            <% oneCikanlar.forEach(o => { %><li><%= o %></li><% }) %>
+          </ul>
+        <% } %>
+        <% if (urun.kisa_aciklama) { %><p class="text-secondary"><%= urun.kisa_aciklama %></p><% } %>
+        <a href="#ozellikler" class="fw-semibold text-danger small">Tüm teknik özellikler <i class="bi bi-arrow-down"></i></a>
+      </div>
+
+      <div class="col-lg-3">
+        <div class="satin-al-kutu">
+          <% if (indirim) { %>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <del class="eski-fiyat mb-0">₺<%= tl(urun.eski_fiyat) %></del>
+              <span class="badge text-bg-danger">₺<%= tl(urun.eski_fiyat - urun.fiyat) %> kazanç</span>
+            </div>
+          <% } %>
+          <div class="fiyat-satiri"><%- fiyatHtml(urun.fiyat, 'fiyat-buyuk') %></div>
+          <div class="kdv">KDV dahil<%= urun.fiyat >= config.ucretsizKargoLimiti ? ', ücretsiz kargo' : '' %></div>
+
+          <% if (kalanStok > 0) { %>
+            <form action="/sepet/ekle" method="post" class="d-flex gap-2">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="urun_id" value="<%= urun.id %>">
+              <div class="adet-secici">
+                <button type="button" data-adim="-1" aria-label="Azalt">−</button>
+                <input type="number" name="adet" value="1" min="1" max="<%= azamiAdet %>" aria-label="Adet">
+                <button type="button" data-adim="1" aria-label="Artır">+</button>
+              </div>
+              <button class="btn btn-cm flex-grow-1" type="submit"><i class="bi bi-cart-plus me-1"></i> Sepete ekle</button>
+            </form>
+            <div class="stok <%= kalanStok <= 5 ? 'stok-az' : 'stok-var' %> mt-3">
+              <%= kalanStok <= 5 ? 'Son ' + kalanStok + ' ürün, acele et!' : 'Stokta · Online siparişe uygun' %>
+            </div>
+            <% if (sepettekiAdet) { %><p class="small text-secondary mt-2 mb-0"><i class="bi bi-cart-check text-success"></i> Sepetinde <%= sepettekiAdet %> adet var. <a href="/sepet" class="text-danger">Sepete git</a></p><% } %>
+          <% } else { %>
+            <button class="btn btn-secondary w-100" disabled>Stokta yok</button>
+            <div class="stok stok-yok mt-3">Bu ürün geçici olarak temin edilemiyor</div>
+          <% } %>
+
+          <% const favoride = favoriler.includes(urun.id); %>
+          <form action="/favori/<%= urun.id %>" method="post" class="favori-form mt-2">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-cizgi w-100 favori-genis <%= favoride ? 'aktif' : '' %>" aria-pressed="<%= favoride %>"><i class="bi bi-heart<%= favoride ? '-fill' : '' %> me-1"></i> <span><%= favoride ? 'Favorilerimde' : 'Favorilere ekle' %></span></button>
+          </form>
+
+          <ul class="teslimat-liste">
+            <li><i class="bi bi-truck"></i><div><strong>Adrese teslim</strong><span>Tahmini 1-3 iş günü içinde kargoda</span></div></li>
+            <li><i class="bi bi-shop"></i><div><strong>Mağazadan teslim al</strong><span>Sipariş verdikten 2 saat sonra hazır</span></div></li>
+            <li><i class="bi bi-badge-3d"></i><div><strong>3D sepette gör</strong><span><a href="/sepet/3d" class="text-danger">Sanal kasada nasıl durduğuna bak</a></span></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="urun-sekmeler" id="ozellikler">
+    <ul class="nav" role="tablist">
+      <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#ozellikler-panel" type="button" role="tab" aria-controls="ozellikler-panel" aria-selected="true">Teknik özellikler</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#aciklama-panel" type="button" role="tab" aria-controls="aciklama-panel" aria-selected="false">Açıklama</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="soru-cevap" data-bs-toggle="tab" data-bs-target="#soru-cevap-panel" type="button" role="tab" aria-controls="soru-cevap-panel" aria-selected="false">Soru & cevap <span class="sekme-sayi"><%= sorular.length %></span></button></li>
+    </ul>
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="ozellikler-panel" role="tabpanel" tabindex="0">
+        <% if (ozellikler.length) { %>
+          <table class="ozellik-tablosu">
+            <tbody>
+              <tr><th scope="row">Marka</th><td><%= urun.marka %></td></tr>
+              <tr><th scope="row">Kategori</th><td><%= urun.kategori_ad %></td></tr>
+              <% ozellikler.forEach(o => { %><tr><th scope="row"><%= o.ad %></th><td><%= o.deger %></td></tr><% }) %>
+            </tbody>
+          </table>
+        <% } else { %>
+          <p class="text-secondary mb-0">Bu ürün için teknik özellik girilmemiş.</p>
+        <% } %>
+      </div>
+      <div class="tab-pane fade" id="aciklama-panel" role="tabpanel" tabindex="0">
+        <div class="aciklama-metni"><%- paragraflar(urun.aciklama || urun.kisa_aciklama) %></div>
+      </div>
+      <div class="tab-pane fade" id="soru-cevap-panel" role="tabpanel" tabindex="0">
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <% if (sorular.length) { %>
+              <% sorular.forEach(s => { %>
+                <div class="soru-karti">
+                  <div class="soru"><i class="bi bi-question-circle"></i><span><%= s.soru %></span></div>
+                  <div class="meta"><%= s.ad_soyad ? s.ad_soyad.split(' ')[0] + ' ' + (s.ad_soyad.split(' ')[1] || '').charAt(0) + '.' : 'Eski üye' %> · <%= tarih(s.olusturma) %></div>
+                  <% if (s.cevap) { %>
+                    <div class="cevap"><i class="bi bi-reply-fill"></i><div><strong>CompMarkt yanıtladı · <%= tarih(s.cevap_tarihi) %></strong><%= s.cevap %></div></div>
+                  <% } else { %>
+                    <div class="bekliyor"><i class="bi bi-hourglass-split"></i> Yanıt bekleniyor</div>
+                  <% } %>
+                </div>
+              <% }) %>
+            <% } else { %>
+              <p class="text-secondary">Bu ürün hakkında henüz soru sorulmamış. İlk soruyu sen sor!</p>
+            <% } %>
+          </div>
+          <div class="col-lg-5">
+            <div class="kart p-4" style="box-shadow:none;border:1px solid var(--cm-cizgi)">
+              <h3 class="h5 fw-bold mb-1">Ürün hakkında soru sor</h3>
+              <p class="small text-secondary">Sorular ekibimiz tarafından yanıtlanır ve bu sayfada yayınlanır.</p>
+              <% if (kullanici) { %>
+                <form action="/urun/<%= urun.slug %>/soru" method="post">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <label for="soruMetni" class="form-label">Sorunuz</label>
+                  <textarea class="form-control" id="soruMetni" name="soru" rows="4" minlength="10" maxlength="1000" required placeholder="Örn: Bu ürün 650 W güç kaynağıyla çalışır mı?"></textarea>
+                  <button class="btn btn-cm mt-3 w-100" type="submit"><i class="bi bi-send me-1"></i> Soruyu gönder</button>
+                </form>
+              <% } else { %>
+                <a href="/giris?donus=<%= encodeURIComponent('/urun/' + urun.slug + '#soru-cevap') %>" class="btn btn-koyu w-100"><i class="bi bi-box-arrow-in-right me-1"></i> Soru sormak için giriş yap</a>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <% if (benzerler.length) { %>
+    <section class="bolum pb-0">
+      <div class="bolum-baslik">
+        <div><h2>Benzer ürünler</h2></div>
+        <a href="/kategori/<%= urun.kategori_slug %>" class="tumunu-gor">Tüm <%= urun.kategori_ad.toLocaleLowerCase('tr') %> ürünleri <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="urun-izgara">
+        <% benzerler.forEach(u => { %><%- include('partials/urun-kart', { u }) %><% }) %>
+      </div>
+    </section>
+  <% } %>
+</div>
+<%- include('partials/alt') %>

@@ -1,0 +1,65 @@
+<%- include('partials/ust') %>
+<% const alan = ad => hatalar[ad] ? 'is-invalid' : ''; %>
+<div class="container giris-sarmal">
+  <div class="giris-kart">
+    <div class="giris-sol">
+      <a href="/" class="logo align-self-start"><span class="logo-comp">Comp</span><span class="logo-markt">Markt</span></a>
+      <div>
+        <h2>CompMarkt'a<br>katıl</h2>
+        <ul>
+          <li><i class="bi bi-check2-circle"></i> Ürün sayfalarında uzmana soru sor</li>
+          <li><i class="bi bi-check2-circle"></i> Sorularını ve yanıtları tek yerden takip et</li>
+          <li><i class="bi bi-check2-circle"></i> Sepetin tüm cihazlarda seninle</li>
+        </ul>
+      </div>
+      <small class="opacity-75">Üyelik ücretsizdir.</small>
+    </div>
+    <div class="giris-sag">
+      <h1 class="mb-1">Üye ol</h1>
+      <p class="text-secondary mb-4">Zaten üye misin? <a href="/giris<%= donus ? '?donus=' + encodeURIComponent(donus) : '' %>" class="text-danger fw-semibold">Giriş yap</a></p>
+
+      <form action="/kayit" method="post" novalidate data-form-denetle>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="donus" value="<%= donus %>">
+        <div class="mb-3">
+          <label for="ad_soyad" class="form-label">Ad soyad</label>
+          <input type="text" class="form-control <%= alan('ad_soyad') %>" id="ad_soyad" name="ad_soyad" value="<%= form.ad_soyad || '' %>" autocomplete="name" maxlength="100" required autofocus>
+          <% if (hatalar.ad_soyad) { %><div class="invalid-feedback"><%= hatalar.ad_soyad %></div><% } %>
+        </div>
+        <div class="mb-3">
+          <label for="eposta" class="form-label">E-posta adresi</label>
+          <input type="email" class="form-control <%= alan('eposta') %>" id="eposta" name="eposta" value="<%= form.eposta || '' %>" autocomplete="email" maxlength="150" required data-eposta-denetle>
+          <div class="invalid-feedback"><%= hatalar.eposta || '' %></div>
+          <div class="form-text">Sipariş ve şifre bildirimleri bu adrese gönderilir.</div>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <label for="sifre" class="form-label">Şifre</label>
+            <div class="sifre-alani">
+              <input type="password" class="form-control <%= alan('sifre') %>" id="sifre" name="sifre" autocomplete="new-password" minlength="8" maxlength="72" required data-sifre-guc>
+              <button type="button" class="goster" aria-label="Şifreyi göster"><i class="bi bi-eye"></i></button>
+            </div>
+            <div class="sifre-guc" aria-hidden="true"><span></span></div>
+            <% if (hatalar.sifre) { %><div class="invalid-feedback d-block"><%= hatalar.sifre %></div><% } else { %><div class="form-text" data-sifre-ipucu>En az 8 karakter, harf ve rakam</div><% } %>
+          </div>
+          <div class="col-sm-6">
+            <label for="sifre_tekrar" class="form-label">Şifre (tekrar)</label>
+            <input type="password" class="form-control <%= alan('sifre_tekrar') %>" id="sifre_tekrar" name="sifre_tekrar" autocomplete="new-password" required>
+            <% if (hatalar.sifre_tekrar) { %><div class="invalid-feedback"><%= hatalar.sifre_tekrar %></div><% } %>
+          </div>
+        </div>
+        <div class="form-check mb-2">
+          <input class="form-check-input <%= alan('kosullar') %>" type="checkbox" name="kosullar" value="1" id="kosullar" required>
+          <label class="form-check-label" for="kosullar"><a href="/uyelik-sozlesmesi" target="_blank" rel="noopener">Üyelik sözleşmesini</a> ve <a href="/kvkk-aydinlatma-metni" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> okudum, kabul ediyorum.</label>
+          <% if (hatalar.kosullar) { %><div class="invalid-feedback"><%= hatalar.kosullar %></div><% } %>
+        </div>
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" name="bulten" value="1" id="bulten" <%= form.bulten ? 'checked' : '' %>>
+          <label class="form-check-label" for="bulten">Kampanya ve fırsatlardan e-posta ile haberdar olmak istiyorum. <small class="text-secondary">(isteğe bağlı)</small></label>
+        </div>
+        <button class="btn btn-cm btn-buyuk w-100" type="submit"><i class="bi bi-person-plus me-1"></i> Üyeliği oluştur</button>
+      </form>
+    </div>
+  </div>
+</div>
+<%- include('partials/alt') %>

@@ -1,0 +1,140 @@
+<%- include('partials/ust') %>
+<%
+  const SIRA = ['kasa', 'anakart', 'cpu', 'sogutucu', 'ram', 'gpu', 'ssd', 'psu'];
+  const ikonu = tur => (kategoriler.find(k => k.parca_turu === tur) || {}).ikon || 'box';
+  const kategoriSlug = tur => (kategoriler.find(k => k.parca_turu === tur) || {}).slug || '';
+  const durumIkon = { ok: 'check-circle-fill', uyari: 'exclamation-triangle-fill', hata: 'x-octagon-fill' };
+  const CEVRE = Object.keys(CEVRE_TURLERI);
+  const tamam = SIRA.length - veri.eksikler.length;
+  const cevreSayi = CEVRE.length - veri.cevreEksikler.length;
+  const istemciVerisi = {
+    csrf: csrfToken,
+    turler: { ...TURLER, ...CEVRE_TURLERI },
+    parcalar: veri.parcalar.map(p => ({ ...p, resim: gorselVar(p.resim) ? p.resim : null })),
+    eksikler: veri.eksikler,
+    oneriler: [...oneriler, ...cevreOneriler].map(o => ({ id: o.id, ad: o.ad, slug: o.slug, fiyat: o.fiyat, tur: o.parca_turu, kategori: o.kategori_ad, kategoriSlug: o.kategori_slug, resim: gorselVar(o.resim) ? o.resim : null }))
+  };
+%>
+<div class="container pb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb kirinti">
+      <li class="breadcrumb-item"><a href="/">Ana sayfa</a></li>
+      <li class="breadcrumb-item"><a href="/sepet">Sepetim</a></li>
+      <li class="breadcrumb-item active" aria-current="page">3D Sepet</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+    <div>
+      <h1 class="sayfa-baslik">3D Sepet</h1>
+      <p class="sayfa-alt">Sepetindeki parçalar sanal kasada, monitör ve klavyen masanın üzerinde. Sürükleyerek döndür, parçaya tıklayarak incele.</p>
+    </div>
+    <div class="ilerleme-rozet" aria-label="<%= tamam %> / <%= SIRA.length %> parça tamam">
+      <div class="ilerleme-halka" style="--oran:<%= Math.round(tamam / SIRA.length * 100) %>"><span><%= tamam %>/<%= SIRA.length %></span></div>
+      <div><strong><%= tamam === SIRA.length ? 'Sistem tamam' : 'Parça tamamlandı' %></strong><small><%= veri.eksikler.length ? veri.eksikler.length + ' parça eksik' : 'Tüm parçalar sepette' %></small></div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-xl-8">
+      <div class="sahne-kutu" id="sahne">
+        <div class="sahne-yukleniyor" id="sahneYukleniyor"><div class="spinner-border text-danger" role="status"></div><span>3D sahne hazırlanıyor…</span></div>
+        <div class="sahne-arac" role="toolbar" aria-label="3D görünüm kontrolleri">
+          <button type="button" class="arac-btn birincil" id="btnAyir" aria-pressed="false"><i class="bi bi-arrows-expand-vertical"></i><span>Parçalara ayır</span></button>
+          <button type="button" class="arac-btn aktif" id="btnEksik" aria-pressed="true" <%= veri.eksikler.length ? '' : 'hidden' %>><i class="bi bi-bounding-box-circles"></i><span>Eksikleri göster</span></button>
+          <button type="button" class="arac-btn" id="btnOdak" aria-pressed="false" title="Kasa ile tüm masa arasında geçiş yap"><i class="bi bi-display"></i><span>Masa görünümü</span></button>
+          <button type="button" class="arac-btn" id="btnDondur" aria-pressed="false"><i class="bi bi-arrow-repeat"></i><span>Döndür</span></button>
+          <button type="button" class="arac-btn" id="btnSifirla" title="Görünümü sıfırla"><i class="bi bi-bullseye"></i><span class="d-none d-md-inline">Sıfırla</span></button>
+        </div>
+        <div class="sahne-ipucu"><i class="bi bi-mouse"></i> Sürükle: döndür · Tekerlek: yakınlaştır · Tıkla: parça bilgisi</div>
+        <aside class="bilgi-panel" id="bilgiPanel" hidden aria-live="polite"></aside>
+        <noscript><div class="sahne-hata">3D görünüm için JavaScript gereklidir.</div></noscript>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="kart p-0 mb-3">
+        <div class="yan-baslik"><h2>Sistem listesi</h2><span><%= tamam %>/<%= SIRA.length %></span></div>
+        <ul class="sistem-listesi">
+          <% SIRA.forEach(tur => { const ps = veri.parcalar.filter(p => p.tur === tur); const oneri = oneriler.find(o => o.parca_turu === tur); %>
+            <li>
+              <button type="button" class="sistem-satir <%= ps.length ? '' : 'eksik' %>" data-tur="<%= tur %>">
+                <span class="ss-ikon"><i class="bi bi-<%= ikonu(tur) %>"></i></span>
+                <span class="ss-metin">
+                  <small><%= TURLER[tur] %></small>
+                  <% if (ps.length) { %>
+                    <strong><%= ps[0].ad %></strong>
+                    <% if (ps.length > 1 || ps[0].adet > 1) { %><em><%= ps.reduce((t, p) => t + p.adet, 0) %> adet<%= ps.length > 1 ? ', ' + ps.length + ' farklı ürün' : '' %></em><% } %>
+                  <% } else { %>
+                    <strong class="text-danger">Eksik</strong>
+                    <% if (oneri) { %><em>Öneri: <%= kisalt(oneri.ad, 46) %></em><% } %>
+                  <% } %>
+                </span>
+                <span class="ss-fiyat"><%= ps.length ? '₺' + tl(ps.reduce((t, p) => t + p.fiyat * p.adet, 0)) : '' %></span>
+              </button>
+            </li>
+          <% }) %>
+        </ul>
+        <div class="yan-ara-baslik"><span>Çevre birimleri</span><small><%= cevreSayi %>/<%= CEVRE.length %> · isteğe bağlı</small></div>
+        <ul class="sistem-listesi">
+          <% CEVRE.forEach(tur => { const ps = veri.parcalar.filter(p => p.tur === tur); const oneri = cevreOneriler.find(o => o.parca_turu === tur); %>
+            <li>
+              <button type="button" class="sistem-satir <%= ps.length ? '' : 'eksik istege-bagli' %>" data-tur="<%= tur %>">
+                <span class="ss-ikon"><i class="bi bi-<%= ikonu(tur) %>"></i></span>
+                <span class="ss-metin">
+                  <small><%= CEVRE_TURLERI[tur] %></small>
+                  <% if (ps.length) { %>
+                    <strong><%= ps[0].ad %></strong>
+                    <% if (ps.length > 1 || ps[0].adet > 1) { %><em><%= ps.reduce((t, p) => t + p.adet, 0) %> adet</em><% } %>
+                  <% } else { %>
+                    <strong class="text-secondary">Sepette yok</strong>
+                    <% if (oneri) { %><em>Öneri: <%= kisalt(oneri.ad, 46) %></em><% } %>
+                  <% } %>
+                </span>
+                <span class="ss-fiyat"><%= ps.length ? '₺' + tl(ps.reduce((t, p) => t + p.fiyat * p.adet, 0)) : '' %></span>
+              </button>
+            </li>
+          <% }) %>
+        </ul>
+        <% const digerleri = sepet.kalemler.filter(k => !SIRA.includes(k.parca_turu) && !CEVRE.includes(k.parca_turu)); %>
+        <% if (digerleri.length) { %><p class="small text-secondary px-3 mb-2">+ <%= digerleri.length %> diğer ürün 3D görünümde gösterilmiyor.</p><% } %>
+        <div class="yan-toplam">
+          <div class="d-flex justify-content-between align-items-center"><span>Sepet toplamı</span><%- fiyatHtml(sepet.toplam, 'fiyat-orta') %></div>
+          <% if (veri.eksikler.length && oneriler.length) { %>
+            <form action="/sepet/3d/tamamla" method="post" class="mt-3">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-cm w-100" type="submit"><i class="bi bi-magic me-1"></i> Eksikleri uyumlu parçalarla tamamla</button>
+              <div class="small text-secondary mt-2">+ ₺<%= tl(oneriler.reduce((t, o) => t + Number(o.fiyat), 0)) %> · Soket, bellek tipi ve güç ihtiyacına göre seçilir.</div>
+            </form>
+          <% } %>
+          <% if (cevreOneriler.length) { %>
+            <form action="/sepet/3d/tamamla" method="post" class="mt-2">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="cevre" value="1">
+              <button class="btn btn-cizgi w-100" type="submit"><i class="bi bi-display me-1"></i> Masayı tamamla (+ ₺<%= tl(cevreOneriler.reduce((t, o) => t + Number(o.fiyat), 0)) %>)</button>
+            </form>
+          <% } %>
+          <a href="/sepet" class="btn btn-cizgi w-100 mt-2"><i class="bi bi-cart3 me-1"></i> Sepete git</a>
+        </div>
+      </div>
+
+      <div class="kart p-0">
+        <div class="yan-baslik"><h2>Uyumluluk kontrolü</h2></div>
+        <% if (veri.kontroller.length) { %>
+          <ul class="kontrol-listesi">
+            <% veri.kontroller.forEach(k => { %><li class="kontrol-<%= k.durum %>"><i class="bi bi-<%= durumIkon[k.durum] %>"></i><span><%= k.metin %></span></li><% }) %>
+          </ul>
+        <% } else { %>
+          <p class="small text-secondary p-3 mb-0">İşlemci, anakart, RAM, ekran kartı ve güç kaynağı ekledikçe uyumluluk burada kontrol edilir.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="sepet3dVeri"><%- JSON.stringify(istemciVerisi).replace(/</g, '\\u003c') %></script>
+<script type="importmap">
+  { "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/addons/" } }
+</script>
+<script type="module" src="<%= varlik('/js/sepet-3d.js') %>"></script>
+<%- include('partials/alt') %>

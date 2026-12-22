@@ -1,0 +1,43 @@
+<%- include('_ust') %>
+<nav class="sekme-cubugu" aria-label="Sipariş durumu filtresi">
+  <a href="?durum=tum<%= q ? '&q=' + encodeURIComponent(q) : '' %>" class="<%= durum === 'tum' ? 'aktif' : '' %>">Tümü<span><%= sayilar.tum || 0 %></span></a>
+  <% Object.entries(DURUMLAR).forEach(([k, d]) => { %>
+    <a href="?durum=<%= k %><%= q ? '&q=' + encodeURIComponent(q) : '' %>" class="<%= durum === k ? 'aktif' : '' %>"><%= d.ad %><span><%= sayilar[k] || 0 %></span></a>
+  <% }) %>
+</nav>
+<div class="arac-cubugu">
+  <form method="get" action="/admin/siparisler" role="search">
+    <input type="hidden" name="durum" value="<%= durum %>">
+    <input class="form-control" type="search" name="q" value="<%= q %>" placeholder="Sipariş no, müşteri, e-posta veya telefon" aria-label="Sipariş ara">
+    <button class="btn btn-koyu" type="submit"><i class="bi bi-search"></i></button>
+    <% if (q) { %><a href="/admin/siparisler?durum=<%= durum %>" class="btn btn-link text-danger">Temizle</a><% } %>
+  </form>
+</div>
+
+<div class="admin-kart">
+  <div class="admin-kart-baslik"><h2><%= siparisler.length %> sipariş</h2></div>
+  <% if (siparisler.length) { %>
+    <div class="table-responsive">
+      <table class="table admin-tablo">
+        <thead><tr><th>Sipariş no</th><th>Müşteri</th><th>Tarih</th><th>Ödeme</th><th class="text-end">Ürün</th><th>Durum</th><th class="text-end">Tutar</th><th></th></tr></thead>
+        <tbody>
+          <% siparisler.forEach(o => { %>
+            <tr>
+              <td><a class="tablo-ad" href="/admin/siparisler/<%= o.siparis_no %>"><%= o.siparis_no %></a><span class="tablo-alt"><%= o.teslimat === 'magaza' ? 'Mağazadan teslim' : o.il %></span></td>
+              <td><%= o.ad_soyad %><span class="tablo-alt"><%= o.eposta %></span></td>
+              <td class="text-nowrap small"><%= tarih(o.olusturma, true) %></td>
+              <td class="small"><%= ODEMELER[o.odeme] %></td>
+              <td class="text-end"><%= o.adet %></td>
+              <td><span class="durum <%= DURUMLAR[o.durum].sinif %>"><%= DURUMLAR[o.durum].ad %></span></td>
+              <td class="text-end fw-bold text-nowrap">₺<%= tl(o.toplam) %></td>
+              <td class="text-end"><a href="/admin/siparisler/<%= o.siparis_no %>" class="btn-islem" title="Detay" aria-label="<%= o.siparis_no %> detay"><i class="bi bi-chevron-right"></i></a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="text-secondary p-4 mb-0">Bu filtrede sipariş yok.</p>
+  <% } %>
+</div>
+<%- include('_alt') %>

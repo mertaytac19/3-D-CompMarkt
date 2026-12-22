@@ -1,0 +1,40 @@
+<%- include('_ust') %>
+<div class="arac-cubugu">
+  <p class="text-secondary mb-0">Yayındaki haberler ana sayfada, <a href="/haberler" target="_blank" class="text-danger">/haberler</a> sayfasında ve XML site haritasında görünür.</p>
+  <a href="/admin/haberler/yeni" class="btn btn-cm"><i class="bi bi-plus-lg me-1"></i> Yeni haber</a>
+</div>
+<div class="admin-kart">
+  <% if (haberler.length) { %>
+    <div class="table-responsive">
+      <table class="table admin-tablo">
+        <thead><tr><th style="width:68px"></th><th>Başlık</th><th>Tarih</th><th>Durum</th><th class="text-end">İşlemler</th></tr></thead>
+        <tbody>
+          <% haberler.forEach(h => { %>
+            <tr>
+              <td><span class="kucuk-gorsel"><%- urunGorseli(h.resim, h.baslik, 'newspaper') %></span></td>
+              <td>
+                <a class="tablo-ad" href="/admin/haberler/<%= h.id %>/duzenle"><%= h.baslik %></a>
+                <span class="small text-secondary d-block text-truncate" style="max-width:460px"><%= h.ozet %></span>
+              </td>
+              <td class="text-nowrap small"><%= tarih(h.olusturma) %></td>
+              <td><span class="durum <%= h.yayinda ? 'durum-acik' : 'durum-kapali' %>"><%= h.yayinda ? 'Yayında' : 'Taslak' %></span></td>
+              <td>
+                <div class="islemler">
+                  <% if (h.yayinda) { %><a class="btn-islem" href="/haberler/<%= h.slug %>" target="_blank" rel="noopener" title="Sitede gör" aria-label="Sitede gör"><i class="bi bi-eye"></i></a><% } %>
+                  <a class="btn-islem" href="/admin/haberler/<%= h.id %>/duzenle" title="Düzenle" aria-label="Düzenle"><i class="bi bi-pencil"></i></a>
+                  <form action="/admin/haberler/<%= h.id %>/sil" method="post" data-onay="&quot;<%= h.baslik %>&quot; silinsin mi?">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn-islem sil" type="submit" title="Sil" aria-label="Sil"><i class="bi bi-trash3"></i></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="text-secondary p-4 mb-0">Henüz haber yok.</p>
+  <% } %>
+</div>
+<%- include('_alt') %>

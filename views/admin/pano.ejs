@@ -1,0 +1,156 @@
+<%- include('_ust') %>
+<%
+  const enCok = Math.max(1, ...gunler.map(g => g.adet));
+  const adim = Math.max(1, Math.ceil(enCok / 4));
+  const ust = adim * 4;
+  const enCokIndex = gunler.findIndex(g => g.adet === enCok);
+  const haftaToplam = gunler.reduce((t, g) => t + g.adet, 0);
+%>
+<section class="admin-kart ziyaretci-panel mb-3" data-canli-panel aria-labelledby="ziyaretciBaslik">
+  <div class="admin-kart-baslik">
+    <h2 id="ziyaretciBaslik"><i class="bi bi-people text-danger me-1"></i> Ziyaretçiler</h2>
+    <span class="small text-secondary canli-etiket"><span class="nabiz d-inline-block me-1"></span>Canlı · <span data-canli="zaman"><%= new Date().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul' }) %></span></span>
+  </div>
+  <div class="ziyaretci-izgara">
+    <div class="zk zk-anlik">
+      <span class="zk-etiket">Şu an çevrimiçi</span>
+      <b data-canli="online"><%= istatistik.online %></b>
+      <span class="zk-alt"><span data-canli="onlineUye"><%= istatistik.onlineUye %></span> üye · <span data-canli="misafir"><%= Math.max(0, istatistik.online - istatistik.onlineUye) %></span> misafir</span>
+    </div>
+    <div class="zk">
+      <span class="zk-etiket">Bugün</span>
+      <b data-canli="bugun"><%= istatistik.bugun.toLocaleString('tr-TR') %></b>
+      <span class="zk-alt">tekil ziyaret</span>
+    </div>
+    <div class="zk">
+      <span class="zk-etiket">Son 7 gün</span>
+      <b data-canli="hafta"><%= haftaToplam.toLocaleString('tr-TR') %></b>
+      <span class="zk-alt">günlük ort. <%= Math.round(haftaToplam / 7).toLocaleString('tr-TR') %></span>
+    </div>
+    <div class="zk">
+      <span class="zk-etiket">Toplam ziyaretçi</span>
+      <b data-canli="toplam"><%= istatistik.toplam.toLocaleString('tr-TR') %></b>
+      <span class="zk-alt">sitenin açılışından beri</span>
+    </div>
+  </div>
+</section>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3"><a class="istat-kart" href="/admin/siparisler?durum=alindi"><div class="ik koyu"><i class="bi bi-receipt"></i></div><div><b><%= siparisOzet.yeni || 0 %></b><span>Yeni sipariş · <%= siparisOzet.yolda || 0 %> yolda</span></div></a></div>
+  <div class="col-6 col-xl-3"><a class="istat-kart" href="/admin/siparisler"><div class="ik"><i class="bi bi-cash-stack"></i></div><div><b>₺<%= Math.round(siparisOzet.ciro).toLocaleString('tr-TR') %></b><span>Toplam ciro · bugün ₺<%= Math.round(siparisOzet.bugunCiro).toLocaleString('tr-TR') %></span></div></a></div>
+  <div class="col-6 col-xl-3"><a class="istat-kart" href="/admin/sorular"><div class="ik"><i class="bi bi-chat-square-text"></i></div><div><b><%= sayilar.cevapsiz %></b><span>Cevap bekleyen soru</span></div></a></div>
+  <div class="col-6 col-xl-3"><a class="istat-kart" href="/admin/mesajlar"><div class="ik"><i class="bi bi-envelope"></i></div><div><b><%= okunmamisMesaj %></b><span>Okunmamış mesaj</span></div></a></div>
+</div>
+<div class="mini-sayilar mb-3">
+  <a href="/admin/urunler"><i class="bi bi-box-seam"></i><b><%= sayilar.urun %></b> ürün<% if (sayilar.azStok) { %> <span class="uyari-yazi">(<%= sayilar.azStok %> stok az)</span><% } %></a>
+  <a href="/admin/kategoriler"><i class="bi bi-grid"></i><b><%= sayilar.kategori %></b> kategori</a>
+  <a href="/admin/kullanicilar"><i class="bi bi-people"></i><b><%= sayilar.kullanici %></b> kullanıcı</a>
+  <a href="/admin/haberler"><i class="bi bi-megaphone"></i><b><%= sayilar.haber %></b> haber</a>
+  <a href="/admin/galeri"><i class="bi bi-images"></i><b><%= sayilar.galeri %></b> galeri görseli</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <section class="admin-kart h-100 d-flex flex-column">
+      <div class="admin-kart-baslik">
+        <h2>Son 7 günde ziyaret</h2>
+        <span class="small text-secondary">Bu hafta toplam <strong class="text-dark"><%= haftaToplam %></strong></span>
+      </div>
+      <div class="admin-kart-govde flex-grow-1 d-flex flex-column">
+        <div class="grafik grafik-esnek" aria-hidden="true">
+          <div class="grafik-izgara">
+            <% for (let i = 4; i >= 0; i--) { %><div><span><%= adim * i %></span></div><% } %>
+          </div>
+          <div class="grafik-cubuklar">
+            <% gunler.forEach((g, i) => { const oran = Math.round(g.adet / ust * 1000) / 10; const bugun = i === gunler.length - 1; %>
+              <div class="gc <%= bugun ? 'bugun' : '' %>" tabindex="0" aria-label="<%= g.etiket %>: <%= g.adet %> ziyaret">
+                <div class="gc-alan">
+                  <div class="gc-bar" style="height:<%= oran %>%"></div>
+                  <% if (g.adet && (i === enCokIndex || bugun)) { %><span class="gc-deger" style="bottom:calc(<%= oran %>% + 4px)"><%= g.adet %></span><% } %>
+                </div>
+                <div class="gc-etiket"><%= bugun ? 'Bugün' : g.etiket %></div>
+                <div class="gc-ipucu"><%= g.etiket %> · <strong><%= g.adet %></strong> ziyaret</div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+        <table class="visually-hidden">
+          <caption>Son 7 günün günlük ziyaret sayıları</caption>
+          <thead><tr><th scope="col">Gün</th><th scope="col">Ziyaret</th></tr></thead>
+          <tbody><% gunler.forEach(g => { %><tr><td><%= g.etiket %></td><td><%= g.adet %></td></tr><% }) %></tbody>
+        </table>
+        <p class="small text-secondary mb-0 mt-2"><i class="bi bi-info-circle"></i> Her oturum günde bir kez sayılır. Çevrimiçi: son <%= config.onlineDakika %> dakikada sayfa açan ziyaretçiler.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-xl-4">
+    <section class="admin-kart h-100">
+      <div class="admin-kart-baslik"><h2>Şu an sitede</h2><span class="durum durum-acik"><span data-canli="online"><%= istatistik.online %></span> çevrimiçi</span></div>
+      <ul class="admin-liste" data-canli-liste>
+        <% if (onlineListe.length) { onlineListe.forEach(o => { %>
+          <li>
+            <span class="avatar <%= o.rol === 'admin' ? 'admin' : '' %>" style="width:32px;height:32px;font-size:12px"><%= o.ad_soyad ? o.ad_soyad.charAt(0) : '?' %><span class="cevrimici"></span></span>
+            <span class="metin"><strong><%= o.ad_soyad || 'Ziyaretçi' %></strong><span><%= o.rol === 'admin' ? 'Yönetici' : (o.rol ? 'Üye' : 'Misafir') %> · <%= tarih(o.son_gorulme, true).split(' ').pop() %></span></span>
+          </li>
+        <% }) } else { %><li class="text-secondary">Kayıt yok.</li><% } %>
+      </ul>
+    </section>
+  </div>
+
+  <div class="col-12">
+    <section class="admin-kart">
+      <div class="admin-kart-baslik"><h2>Son siparişler</h2><a href="/admin/siparisler" class="tumunu-gor small">Tümü <i class="bi bi-arrow-right"></i></a></div>
+      <% if (sonSiparisler.length) { %>
+        <div class="table-responsive">
+          <table class="table admin-tablo">
+            <thead><tr><th>Sipariş no</th><th>Müşteri</th><th>Tarih</th><th>Durum</th><th class="text-end">Tutar</th></tr></thead>
+            <tbody>
+              <% sonSiparisler.forEach(o => { %>
+                <tr>
+                  <td><a class="tablo-ad" href="/admin/siparisler/<%= o.siparis_no %>"><%= o.siparis_no %></a></td>
+                  <td><%= o.ad_soyad %></td>
+                  <td class="text-nowrap small"><%= tarih(o.olusturma, true) %></td>
+                  <td><span class="durum <%= DURUMLAR[o.durum].sinif %>"><%= DURUMLAR[o.durum].ad %></span></td>
+                  <td class="text-end fw-bold text-nowrap">₺<%= tl(o.toplam) %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %><p class="text-secondary p-4 mb-0">Henüz sipariş yok.</p><% } %>
+    </section>
+  </div>
+
+  <div class="col-lg-6">
+    <section class="admin-kart h-100">
+      <div class="admin-kart-baslik"><h2>Cevap bekleyen sorular</h2><a href="/admin/sorular" class="tumunu-gor small">Tümü <i class="bi bi-arrow-right"></i></a></div>
+      <ul class="admin-liste">
+        <% if (cevapsizlar.length) { cevapsizlar.forEach(s => { %>
+          <li>
+            <i class="bi bi-question-circle text-danger fs-5"></i>
+            <span class="metin"><strong><%= s.soru %></strong><span><%= s.urun_ad %> · <%= s.ad_soyad || 'Silinmiş üye' %> · <%= tarih(s.olusturma) %></span></span>
+            <a href="/admin/sorular" class="btn btn-cm btn-sm">Cevapla</a>
+          </li>
+        <% }) } else { %><li class="text-secondary"><i class="bi bi-check-circle text-success"></i> Tüm sorular cevaplandı.</li><% } %>
+      </ul>
+    </section>
+  </div>
+
+  <div class="col-lg-6">
+    <section class="admin-kart h-100">
+      <div class="admin-kart-baslik"><h2>Stoğu en az ürünler</h2><a href="/admin/urunler" class="tumunu-gor small">Ürünler <i class="bi bi-arrow-right"></i></a></div>
+      <ul class="admin-liste">
+        <% azStoklar.forEach(u => { %>
+          <li>
+            <span class="kucuk-gorsel"><%- urunGorseli(u.resim, u.ad, 'box') %></span>
+            <span class="metin"><strong><%= u.ad %></strong></span>
+            <span class="durum <%= u.stok <= 0 ? 'durum-kapali' : (u.stok <= 5 ? 'durum-uyari' : 'durum-acik') %>"><%= u.stok %> adet</span>
+            <a href="/admin/urunler/<%= u.id %>/duzenle" class="btn-islem" title="Düzenle" aria-label="<%= u.ad %> düzenle"><i class="bi bi-pencil"></i></a>
+          </li>
+        <% }) %>
+      </ul>
+    </section>
+  </div>
+</div>
+<%- include('_alt') %>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= sayfaBasligi ? sayfaBasligi + ' | ' + siteAdi : siteAdi + ' | PC Bileşenleri, Ekran Kartı ve İşlemci' %></title>
+  <meta name="description" content="<%= sayfaAciklamasi || 'CompMarkt: ekran kartı, işlemci, anakart, RAM, SSD, güç kaynağı, kasa ve soğutucu.' %>">
+  <meta name="theme-color" content="#df0000">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/vendor/fonts/700.css">
+  <link rel="stylesheet" href="/vendor/fonts/800.css">
+  <link rel="stylesheet" href="/vendor/fonts/800-italic.css">
+  <link rel="stylesheet" href="<%= varlik('/css/site.css') %>">
+  <% if (locals.ekStil) { %><link rel="stylesheet" href="<%= ekStil %>"><% } %>
+</head>
+<body class="<%= locals.govdeSinifi || '' %>">
+<a class="visually-hidden-focusable position-absolute top-0 start-0 bg-white p-2 z-3" href="#icerik">İçeriğe geç</a>
+<%- include('baslik') %>
+<%- include('bildirim') %>
+<main id="icerik">

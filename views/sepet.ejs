@@ -1,0 +1,106 @@
+<%- include('partials/ust') %>
+<div class="container pb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb kirinti">
+      <li class="breadcrumb-item"><a href="/">Ana sayfa</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Sepetim</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <h1 class="sayfa-baslik">Sepetim</h1>
+      <p class="sayfa-alt"><%= sepet.adet ? sepet.adet + ' ürün' : 'Sepetin şu an boş' %></p>
+    </div>
+    <% if (sepet.kalemler.length) { %>
+      <form action="/sepet/bosalt" method="post" data-onay="Sepetteki tüm ürünler silinsin mi?">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="link-sil" type="submit"><i class="bi bi-trash3"></i> Sepeti boşalt</button>
+      </form>
+    <% } %>
+  </div>
+
+  <% if (sepet.kalemler.length) { %>
+    <div class="row g-3">
+      <div class="col-lg-8">
+        <div class="kart">
+          <% sepet.kalemler.forEach(k => { const azami = Math.max(1, Math.min(AZAMI_ADET, k.stok)); %>
+            <div class="sepet-kalem">
+              <a class="sk-gorsel" href="/urun/<%= k.slug %>"><%- urunGorseli(k.resim, k.ad, k.ikon) %></a>
+              <div>
+                <span class="sk-kategori"><%= k.kategori_ad %> · <%= k.marka %></span>
+                <a class="sk-ad d-block" href="/urun/<%= k.slug %>"><%= k.ad %></a>
+                <div class="sk-islemler">
+                  <form action="/sepet/guncelle" method="post" class="d-flex align-items-center gap-2" data-oto-gonder>
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="urun_id" value="<%= k.id %>">
+                    <label class="small text-secondary" for="adet-<%= k.id %>">Adet</label>
+                    <select class="form-select form-select-sm" style="width:auto;padding:5px 32px 5px 12px" name="adet" id="adet-<%= k.id %>">
+                      <% for (let i = 1; i <= Math.max(azami, k.adet); i++) { %><option value="<%= i %>" <%= i === k.adet ? 'selected' : '' %>><%= i %></option><% } %>
+                    </select>
+                    <noscript><button class="btn btn-sm btn-cizgi" type="submit">Güncelle</button></noscript>
+                  </form>
+                  <form action="/sepet/sil" method="post">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="urun_id" value="<%= k.id %>">
+                    <button class="link-sil" type="submit"><i class="bi bi-trash3"></i> Kaldır</button>
+                  </form>
+                  <% if (k.stok <= 5) { %><span class="stok stok-az mt-0">Son <%= k.stok %> ürün</span><% } %>
+                </div>
+              </div>
+              <div class="sk-sag">
+                <%- fiyatHtml(k.satirToplam) %>
+                <% if (k.adet > 1) { %><div class="birim mt-1"><%= k.adet %> × ₺<%= tl(k.fiyat) %></div><% } %>
+                <% if (k.eski_fiyat > k.fiyat) { %><div class="small text-danger fw-semibold mt-1">₺<%= tl((k.eski_fiyat - k.fiyat) * k.adet) %> indirim</div><% } %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+
+        <div class="uc-boyut-tanitim mt-3">
+          <i class="bi bi-badge-3d"></i>
+          <div class="flex-grow-1">
+            <strong>Parçalarını 3D kasada gör</strong>
+            <div class="small text-secondary">Sepetindeki bileşenler sanal kasada birleşir; soket, bellek ve güç uyumu kontrol edilir.</div>
+          </div>
+          <a href="/sepet/3d" class="btn btn-cm text-nowrap">3D Sepet <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="kart p-4 ozet-kutu">
+          <h2 class="h5 fw-bold mb-3">Sipariş özeti</h2>
+          <div class="ozet-satir"><span>Ürünler (<%= sepet.adet %>)</span><span>₺<%= tl(sepet.araToplam) %></span></div>
+          <div class="ozet-satir"><span>Kargo</span><span><%- sepet.kargo ? '₺' + tl(sepet.kargo) : '<strong class="text-success">Ücretsiz</strong>' %></span></div>
+          <% if (sepet.kalanUcretsiz > 0) { %>
+            <div class="small text-secondary mt-1">Ücretsiz kargo için <strong class="text-dark">₺<%= tl(sepet.kalanUcretsiz) %></strong> daha ekle.</div>
+            <div class="kargo-cubuk"><span style="width:<%= Math.min(100, Math.round(sepet.araToplam / config.ucretsizKargoLimiti * 100)) %>%"></span></div>
+          <% } %>
+          <div class="ozet-satir toplam"><strong>Toplam</strong><%- fiyatHtml(sepet.toplam, 'fiyat-orta') %></div>
+          <div class="small text-secondary mb-3">KDV dahil</div>
+          <a href="/odeme" class="btn btn-cm btn-buyuk w-100"><i class="bi bi-lock-fill me-1"></i> Ödemeye geç</a>
+          <% if (!kullanici) { %><p class="small text-secondary text-center mt-2 mb-0">Ödeme adımında giriş yapman ya da üye olman istenir.</p><% } %>
+          <div class="odeme-guven"><i class="bi bi-shield-lock"></i> 256-bit SSL · Kapıda ödeme · Havale/EFT</div>
+          <a href="/" class="btn btn-cizgi w-100 mt-3"><i class="bi bi-arrow-left me-1"></i> Alışverişe devam et</a>
+        </div>
+      </div>
+    </div>
+  <% } else { %>
+    <div class="bos-durum mb-4">
+      <i class="bi bi-cart-x"></i>
+      <h2>Sepetin boş</h2>
+      <p>Ekran kartı, işlemci veya diğer parçaları ekleyerek sistemini toplamaya başla.</p>
+      <div class="d-flex gap-2 justify-content-center flex-wrap">
+        <a href="/firsatlar" class="btn btn-cm"><i class="bi bi-percent me-1"></i> Fırsatlara göz at</a>
+        <a href="/sepet/3d" class="btn btn-cizgi"><i class="bi bi-badge-3d me-1"></i> 3D Sepeti incele</a>
+      </div>
+    </div>
+    <% if (oneriler.length) { %>
+      <div class="bolum-baslik"><div><h2>Sana önerilenler</h2></div></div>
+      <div class="urun-izgara">
+        <% oneriler.forEach(u => { %><%- include('partials/urun-kart', { u }) %><% }) %>
+      </div>
+    <% } %>
+  <% } %>
+</div>
+<%- include('partials/alt') %>

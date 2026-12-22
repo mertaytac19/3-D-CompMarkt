@@ -1,0 +1,46 @@
+<%- include('_ust') %>
+<nav class="sekme-cubugu" aria-label="Soru filtresi">
+  <a href="?durum=cevapsiz" class="<%= durum === 'cevapsiz' ? 'aktif' : '' %>">Cevap bekleyen<span><%= sayilar.cevapsiz || 0 %></span></a>
+  <a href="?durum=cevapli" class="<%= durum === 'cevapli' ? 'aktif' : '' %>">Cevaplanan<span><%= sayilar.cevapli || 0 %></span></a>
+  <a href="?durum=tum" class="<%= durum === 'tum' ? 'aktif' : '' %>">Tümü<span><%= sayilar.tum || 0 %></span></a>
+</nav>
+
+<% if (!sorular.length) { %>
+  <div class="admin-kart p-4 text-secondary"><i class="bi bi-check-circle text-success"></i> Bu listede soru yok.</div>
+<% } %>
+<% sorular.forEach(s => { %>
+  <article class="soru-yonetim <%= s.cevap ? '' : 'cevapsiz' %>">
+    <div class="sy-ust">
+      <span class="kucuk-gorsel" style="width:44px;height:44px"><%- urunGorseli(s.urun_resim, s.urun_ad, 'box') %></span>
+      <div class="flex-grow-1 min-w-0">
+        <a href="/urun/<%= s.urun_slug %>#soru-cevap" target="_blank" rel="noopener" class="fw-semibold small text-truncate d-block"><%= s.urun_ad %></a>
+        <div class="sy-meta"><%= s.ad_soyad || 'Silinmiş üye' %><%= s.eposta ? ' · ' + s.eposta : '' %> · <%= tarih(s.olusturma, true) %></div>
+      </div>
+      <span class="durum <%= s.yayinda ? 'durum-acik' : 'durum-kapali' %>"><%= s.yayinda ? 'Yayında' : 'Gizli' %></span>
+    </div>
+    <p class="sy-soru"><i class="bi bi-question-circle text-danger"></i> <%= s.soru %></p>
+    <form action="/admin/sorular/<%= s.id %>/cevapla" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="durum" value="<%= durum %>">
+      <label class="visually-hidden" for="cevap-<%= s.id %>">Cevap</label>
+      <textarea class="form-control" id="cevap-<%= s.id %>" name="cevap" rows="2" maxlength="2000" placeholder="Cevabınızı yazın…" required><%= s.cevap || '' %></textarea>
+      <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+        <button class="btn btn-cm btn-sm" type="submit"><i class="bi bi-reply me-1"></i> <%= s.cevap ? 'Cevabı güncelle' : 'Cevapla ve yayınla' %></button>
+        <% if (s.cevap) { %><span class="small text-secondary"><%= s.cevaplayan || 'Yönetici' %> · <%= tarih(s.cevap_tarihi, true) %></span><% } %>
+      </div>
+    </form>
+    <div class="d-flex gap-3 mt-2 justify-content-end">
+      <form action="/admin/sorular/<%= s.id %>/yayin" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="durum" value="<%= durum %>">
+        <button class="link-sil small" type="submit"><i class="bi bi-<%= s.yayinda ? 'eye-slash' : 'eye' %>"></i> <%= s.yayinda ? 'Gizle' : 'Yayınla' %></button>
+      </form>
+      <form action="/admin/sorular/<%= s.id %>/sil" method="post" data-onay="Bu soru silinsin mi?">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="durum" value="<%= durum %>">
+        <button class="link-sil small" type="submit"><i class="bi bi-trash3"></i> Sil</button>
+      </form>
+    </div>
+  </article>
+<% }) %>
+<%- include('_alt') %>

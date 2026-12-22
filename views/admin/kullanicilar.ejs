@@ -1,0 +1,43 @@
+<%- include('_ust') %>
+<div class="arac-cubugu">
+  <p class="text-secondary mb-0">Yönetici yetkisi her yönetim isteğinde veritabanından yeniden kontrol edilir.</p>
+  <a href="/admin/kullanicilar/yeni" class="btn btn-cm"><i class="bi bi-person-plus me-1"></i> Yeni kullanıcı</a>
+</div>
+<div class="admin-kart">
+  <div class="table-responsive">
+    <table class="table admin-tablo">
+      <thead><tr><th>Kullanıcı</th><th>Rol</th><th class="text-end">Soru</th><th>Kayıt</th><th>Son giriş</th><th class="text-end">İşlemler</th></tr></thead>
+      <tbody>
+        <% kullanicilar.forEach(k => { const ben = k.id === kullanici.id; %>
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <span class="avatar <%= k.rol === 'admin' ? 'admin' : '' %>" title="<%= k.online ? 'Çevrimiçi' : '' %>"><%= k.ad_soyad.split(' ').map(p => p.charAt(0)).slice(0, 2).join('') %><% if (k.online) { %><span class="cevrimici"></span><% } %></span>
+                <div>
+                  <a class="tablo-ad" href="/admin/kullanicilar/<%= k.id %>/duzenle"><%= k.ad_soyad %><%= ben ? ' (siz)' : '' %></a>
+                  <span class="small text-secondary"><%= k.eposta %></span>
+                </div>
+              </div>
+            </td>
+            <td><span class="durum <%= k.rol === 'admin' ? 'durum-yonetici' : 'durum-kapali' %>"><%= k.rol === 'admin' ? 'Yönetici' : 'Müşteri' %></span></td>
+            <td class="text-end"><%= k.soru_sayisi %></td>
+            <td class="small text-nowrap"><%= tarih(k.olusturma) %></td>
+            <td class="small text-nowrap"><%= k.son_giris ? tarih(k.son_giris, true) : '—' %></td>
+            <td>
+              <div class="islemler">
+                <a class="btn-islem" href="/admin/kullanicilar/<%= k.id %>/duzenle" title="Düzenle" aria-label="Düzenle"><i class="bi bi-pencil"></i></a>
+                <% if (!ben) { %>
+                  <form action="/admin/kullanicilar/<%= k.id %>/sil" method="post" data-onay="<%= k.ad_soyad %> hesabı silinsin mi? Bu işlem geri alınamaz.">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn-islem sil" type="submit" title="Sil" aria-label="Sil"><i class="bi bi-trash3"></i></button>
+                  </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('_alt') %>

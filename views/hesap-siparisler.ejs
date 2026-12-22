@@ -1,0 +1,43 @@
+<%- include('partials/ust') %>
+<div class="container pb-4">
+  <%- include('partials/hesap-ust') %>
+  <div class="row g-3">
+    <div class="col-lg-3"><%- include('partials/hesap-menu') %></div>
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+          <h1 class="sayfa-baslik">Siparişlerim</h1>
+          <p class="sayfa-alt mb-0"><%= siparisler.length %> sipariş</p>
+        </div>
+      </div>
+      <% if (siparisler.length) { %>
+        <% siparisler.forEach(s => { const d = DURUMLAR[s.durum]; %>
+          <article class="kart siparis-kart mb-3">
+            <header>
+              <div><small>Sipariş no</small><strong><%= s.siparis_no %></strong></div>
+              <div><small>Tarih</small><strong><%= tarih(s.olusturma, true) %></strong></div>
+              <div><small>Tutar</small><strong>₺<%= tl(s.toplam) %></strong></div>
+              <span class="durum <%= d.sinif %> ms-auto"><i class="bi bi-<%= d.ikon %>"></i> <%= d.ad %></span>
+            </header>
+            <div class="sk-govde">
+              <div class="sk-gorseller">
+                <% s.kalemler.slice(0, 5).forEach(k => { %><span class="ou-gorsel" title="<%= k.urun_ad %>"><%- urunGorseli(k.resim, k.urun_ad, 'box-seam') %><% if (k.adet > 1) { %><b><%= k.adet %></b><% } %></span><% }) %>
+                <% if (s.kalemler.length > 5) { %><span class="sk-fazla">+<%= s.kalemler.length - 5 %></span><% } %>
+              </div>
+              <p class="small text-secondary mb-0 flex-grow-1"><%= s.kalemler.map(k => k.urun_ad).join(', ').slice(0, 140) %><%= s.kalemler.map(k => k.urun_ad).join(', ').length > 140 ? '…' : '' %></p>
+              <a href="/hesabim/siparisler/<%= s.siparis_no %>" class="btn btn-cizgi btn-sm text-nowrap">Detay <i class="bi bi-chevron-right"></i></a>
+            </div>
+          </article>
+        <% }) %>
+      <% } else { %>
+        <div class="bos-durum">
+          <i class="bi bi-box-seam"></i>
+          <h2>Henüz siparişin yok</h2>
+          <p>Beğendiğin ürünleri sepete ekleyip birkaç adımda sipariş verebilirsin.</p>
+          <a href="/firsatlar" class="btn btn-cm"><i class="bi bi-percent me-1"></i> Fırsatlara göz at</a>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('partials/alt') %>

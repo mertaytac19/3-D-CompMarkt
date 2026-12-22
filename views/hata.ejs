@@ -1,0 +1,13 @@
+<%- include('partials/ust') %>
+<div class="container">
+  <div class="hata-sayfa">
+    <div class="hata-kod"><%= String(kod).slice(0, 1) %><span><%= String(kod).slice(1, 2) %></span><%= String(kod).slice(2) %></div>
+    <h1 class="sayfa-baslik mt-3"><%= baslik %></h1>
+    <p class="sayfa-alt mb-4 mx-auto" style="max-width:560px"><%= aciklama %></p>
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+      <a href="javascript:history.back()" class="btn btn-cizgi"><i class="bi bi-arrow-left me-1"></i> Geri dön</a>
+      <a href="/" class="btn btn-cm"><i class="bi bi-house me-1"></i> Ana sayfa</a>
+    </div>
+  </div>
+</div>
+<%- include('partials/alt') %>

@@ -1,0 +1,70 @@
+<%- include('_ust') %>
+<%
+  const yeni = !haber.id;
+  const eylem = yeni ? '/admin/haberler/yeni' : `/admin/haberler/${haber.id}/duzenle`;
+  const h = ad => hatalar[ad] ? 'is-invalid' : '';
+%>
+<a href="/admin/haberler" class="small text-secondary d-inline-block mb-3"><i class="bi bi-arrow-left"></i> Haberlere dön</a>
+<form action="<%= eylem %>?_csrf=<%= encodeURIComponent(csrfToken) %>" method="post" enctype="multipart/form-data" novalidate>
+  <div class="row g-3">
+    <div class="col-xl-8">
+      <section class="form-bolum">
+        <h2>İçerik</h2>
+        <div class="mb-3">
+          <label class="form-label" for="baslik">Başlık</label>
+          <input class="form-control <%= h('baslik') %>" id="baslik" name="baslik" value="<%= haber.baslik %>" maxlength="200" required data-slug-kaynak>
+          <% if (hatalar.baslik) { %><div class="invalid-feedback"><%= hatalar.baslik %></div><% } %>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="slug">Bağlantı (slug)</label>
+          <input class="form-control" id="slug" name="slug" value="<%= haber.slug || '' %>" maxlength="200" placeholder="Boş bırakılırsa başlıktan üretilir" data-slug-hedef>
+          <div class="slug-onizleme">/haberler/<b data-slug-onizleme><%= haber.slug || '' %></b></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="ozet">Özet</label>
+          <textarea class="form-control <%= h('ozet') %>" id="ozet" name="ozet" rows="2" maxlength="300" required><%= haber.ozet %></textarea>
+          <% if (hatalar.ozet) { %><div class="invalid-feedback"><%= hatalar.ozet %></div><% } %>
+        </div>
+        <div>
+          <label class="form-label" for="icerik">Haber metni</label>
+          <textarea class="form-control <%= h('icerik') %>" id="icerik" name="icerik" rows="12" required><%= haber.icerik %></textarea>
+          <% if (hatalar.icerik) { %><div class="invalid-feedback"><%= hatalar.icerik %></div><% } %>
+          <div class="form-text">Paragrafları boş satırla ayırın.</div>
+        </div>
+      </section>
+    </div>
+    <div class="col-xl-4">
+      <section class="form-bolum">
+        <h2>Yayın</h2>
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" role="switch" id="yayinda" name="yayinda" value="1" <%= haber.yayinda ? 'checked' : '' %>>
+          <label class="form-check-label" for="yayinda">Sitede yayınla</label>
+        </div>
+        <div class="form-text">Kapalıysa taslak olarak saklanır.</div>
+      </section>
+      <section class="form-bolum">
+        <h2>Kapak görseli</h2>
+        <% if (haber.resim) { %>
+          <div class="mevcut-gorsel mb-2 w-100"><%- urunGorseli(haber.resim, haber.baslik, 'image') %></div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" name="resmi_kaldir" value="1" id="resmi_kaldir">
+            <label class="form-check-label" for="resmi_kaldir">Kapak görselini kaldır</label>
+          </div>
+        <% } %>
+        <div class="yukleme-alani <%= hatalar.resim ? 'border-danger' : '' %>">
+          <input type="file" id="resim" name="resim" accept="image/jpeg,image/png,image/webp" data-onizleme="haberOnizleme" aria-label="Kapak görseli seç">
+          <i class="bi bi-cloud-arrow-up"></i>
+          <div class="fw-semibold"><%= haber.resim ? 'Yeni görsel seç' : 'Görsel seç' %></div>
+          <div class="small text-secondary">JPG, PNG veya WEBP · en fazla <%= config.yukleme.maxMB %> MB</div>
+        </div>
+        <% if (hatalar.resim) { %><div class="text-danger small mt-1"><%= hatalar.resim %></div><% } %>
+        <div class="onizlemeler" id="haberOnizleme"></div>
+      </section>
+    </div>
+  </div>
+  <div class="form-alt-cubuk">
+    <a href="/admin/haberler" class="btn btn-cizgi">Vazgeç</a>
+    <button class="btn btn-cm px-4" type="submit"><i class="bi bi-check-lg me-1"></i> <%= yeni ? 'Haberi yayımla' : 'Kaydet' %></button>
+  </div>
+</form>
+<%- include('_alt') %>

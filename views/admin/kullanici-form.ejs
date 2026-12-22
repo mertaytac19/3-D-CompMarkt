@@ -1,0 +1,42 @@
+<%- include('_ust') %>
+<% const yeni = !hesap.id; const h = ad => hatalar[ad] ? 'is-invalid' : ''; %>
+<a href="/admin/kullanicilar" class="small text-secondary d-inline-block mb-3"><i class="bi bi-arrow-left"></i> Kullanıcılara dön</a>
+<form action="<%= yeni ? '/admin/kullanicilar/yeni' : '/admin/kullanicilar/' + hesap.id + '/duzenle' %>" method="post" novalidate style="max-width:720px">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <section class="form-bolum">
+    <h2>Hesap bilgileri</h2>
+    <div class="mb-3">
+      <label class="form-label" for="ad_soyad">Ad soyad</label>
+      <input class="form-control <%= h('ad_soyad') %>" id="ad_soyad" name="ad_soyad" value="<%= hesap.ad_soyad %>" maxlength="100" required>
+      <% if (hatalar.ad_soyad) { %><div class="invalid-feedback"><%= hatalar.ad_soyad %></div><% } %>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="eposta">E-posta</label>
+      <input class="form-control <%= h('eposta') %>" id="eposta" name="eposta" type="email" value="<%= hesap.eposta %>" maxlength="150" required autocomplete="off">
+      <% if (hatalar.eposta) { %><div class="invalid-feedback"><%= hatalar.eposta %></div><% } %>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="rol">Rol</label>
+        <select class="form-select <%= h('rol') %>" id="rol" name="rol">
+          <option value="musteri" <%= hesap.rol !== 'admin' ? 'selected' : '' %>>Müşteri</option>
+          <option value="admin" <%= hesap.rol === 'admin' ? 'selected' : '' %>>Yönetici</option>
+        </select>
+        <% if (hatalar.rol) { %><div class="invalid-feedback"><%= hatalar.rol %></div><% } %>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="sifre"><%= yeni ? 'Şifre' : 'Yeni şifre' %></label>
+        <div class="sifre-alani">
+          <input class="form-control <%= h('sifre') %>" id="sifre" name="sifre" type="password" minlength="6" autocomplete="new-password" <%= yeni ? 'required' : '' %> placeholder="<%= yeni ? 'En az 6 karakter' : 'Değiştirmek istemiyorsanız boş bırakın' %>">
+          <button type="button" class="goster" aria-label="Şifreyi göster"><i class="bi bi-eye"></i></button>
+        </div>
+        <% if (hatalar.sifre) { %><div class="invalid-feedback d-block"><%= hatalar.sifre %></div><% } %>
+      </div>
+    </div>
+  </section>
+  <div class="form-alt-cubuk">
+    <a href="/admin/kullanicilar" class="btn btn-cizgi">Vazgeç</a>
+    <button class="btn btn-cm px-4" type="submit"><i class="bi bi-check-lg me-1"></i> <%= yeni ? 'Kullanıcıyı ekle' : 'Kaydet' %></button>
+  </div>
+</form>
+<%- include('_alt') %>

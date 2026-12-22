@@ -1,0 +1,101 @@
+<%- include('partials/ust') %>
+<div class="container pb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb kirinti">
+      <li class="breadcrumb-item"><a href="/">Ana sayfa</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Hesabım</li>
+    </ol>
+  </nav>
+
+  <div class="kategori-ust">
+    <div class="k-ikon"><i class="bi bi-person"></i></div>
+    <div style="position:relative;z-index:1">
+      <h1 class="sayfa-baslik">Merhaba, <%= hesap.ad_soyad.split(' ')[0] %></h1>
+      <p class="sayfa-alt mb-0"><%= hesap.rol === 'admin' ? 'Yönetici hesabı' : 'Müşteri hesabı' %> · <%= tarih(hesap.olusturma) %> tarihinden beri üye</p>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-3">
+      <%- include('partials/hesap-menu') %>
+    </div>
+    <div class="col-lg-9">
+      <div class="row g-3 mb-3">
+        <div class="col-sm-4"><a class="hesap-sayac kart" href="/hesabim/siparisler"><i class="bi bi-box-seam"></i><div><b><%= siparisSayisi %></b><span>Sipariş</span></div></a></div>
+        <div class="col-sm-4"><a class="hesap-sayac kart" href="/hesabim/favoriler"><i class="bi bi-heart"></i><div><b><%= favoriSayisi %></b><span>Favori ürün</span></div></a></div>
+        <div class="col-sm-4"><a class="hesap-sayac kart" href="#sorularim"><i class="bi bi-chat-square-text"></i><div><b><%= sorular.length %></b><span>Soru</span></div></a></div>
+      </div>
+
+      <div class="kart p-4 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">Son siparişlerim</h2>
+          <% if (siparisSayisi) { %><a href="/hesabim/siparisler" class="small fw-semibold text-danger">Tümünü gör <i class="bi bi-arrow-right"></i></a><% } %>
+        </div>
+        <% if (siparisler.length) { %>
+          <div class="siparis-mini-liste">
+            <% siparisler.forEach(s => { const d = DURUMLAR[s.durum]; %>
+              <a href="/hesabim/siparisler/<%= s.siparis_no %>" class="siparis-mini">
+                <span class="sm-ikon"><i class="bi bi-<%= d.ikon %>"></i></span>
+                <span class="flex-grow-1"><strong><%= s.siparis_no %></strong><small><%= tarih(s.olusturma, true) %> · <%= s.adet %> ürün</small></span>
+                <span class="durum <%= d.sinif %>"><%= d.ad %></span>
+                <strong class="text-nowrap">₺<%= tl(s.toplam) %></strong>
+              </a>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <p class="text-secondary mb-0">Henüz siparişin yok. <a href="/firsatlar" class="text-danger fw-semibold">Fırsatlara göz at</a> ya da <a href="/sepet/3d" class="text-danger fw-semibold">3D sepette sistemini topla</a>.</p>
+        <% } %>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <div class="kart p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">Hesap bilgileri</h2>
+            <dl class="row small mb-0">
+              <dt class="col-5 text-secondary fw-semibold">Ad soyad</dt><dd class="col-7"><%= hesap.ad_soyad %></dd>
+              <dt class="col-5 text-secondary fw-semibold">E-posta</dt><dd class="col-7 text-break"><%= hesap.eposta %></dd>
+              <dt class="col-5 text-secondary fw-semibold">Üyelik</dt><dd class="col-7"><%= tarih(hesap.olusturma) %></dd>
+              <dt class="col-5 text-secondary fw-semibold">Son giriş</dt><dd class="col-7 mb-0"><%= hesap.son_giris ? tarih(hesap.son_giris, true) : '-' %></dd>
+            </dl>
+            <a href="/hesabim/profil" class="btn btn-cizgi btn-sm mt-3"><i class="bi bi-pencil me-1"></i> Bilgilerimi düzenle</a>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="kart p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">Kısayollar</h2>
+            <div class="d-grid gap-2">
+              <a href="/sepet/3d" class="btn btn-cizgi text-start"><i class="bi bi-badge-3d me-2"></i>3D Sepet</a>
+              <a href="/soru-cevap" class="btn btn-cizgi text-start"><i class="bi bi-chat-square-text me-2"></i>Tüm sorular ve cevaplar</a>
+              <a href="/iletisim" class="btn btn-cizgi text-start"><i class="bi bi-headset me-2"></i>Müşteri hizmetleri</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sorularim">
+        <div class="kart p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0">Sorularım <span class="sekme-sayi"><%= sorular.length %></span></h2>
+          </div>
+          <% if (sorular.length) { %>
+            <% sorular.forEach(s => { %>
+              <div class="soru-karti">
+                <a href="/urun/<%= s.urun_slug %>#soru-cevap" class="small fw-bold text-danger d-block mb-1"><i class="bi bi-box-seam"></i> <%= s.urun_ad %></a>
+                <div class="soru"><i class="bi bi-question-circle"></i><span><%= s.soru %></span></div>
+                <div class="meta"><%= tarih(s.olusturma, true) %></div>
+                <% if (s.cevap) { %>
+                  <div class="cevap"><i class="bi bi-reply-fill"></i><div><strong>CompMarkt yanıtladı · <%= tarih(s.cevap_tarihi) %></strong><%= s.cevap %></div></div>
+                <% } else { %>
+                  <div class="bekliyor"><i class="bi bi-hourglass-split"></i> Yanıt bekleniyor</div>
+                <% } %>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <p class="text-secondary mb-0">Henüz soru sormadın. Ürün sayfalarındaki <strong>Soru & cevap</strong> sekmesinden ekibimize soru sorabilirsin.</p>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('partials/alt') %>

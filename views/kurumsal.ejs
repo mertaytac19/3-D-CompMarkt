@@ -1,0 +1,332 @@
+<%- include('partials/ust') %>
+<%
+  const gruplar = {};
+  Object.entries(KURUMSAL_SAYFALAR).forEach(([s, v]) => { (gruplar[v.grup] = gruplar[v.grup] || []).push([s, v]); });
+  const yasal = sayfa.grup === 'Yasal';
+  const alan = ad => (typeof hatalar !== 'undefined' && hatalar[ad]) ? 'is-invalid' : '';
+%>
+<div class="container pb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb kirinti">
+      <li class="breadcrumb-item"><a href="/">Ana sayfa</a></li>
+      <li class="breadcrumb-item"><%= sayfa.grup %></li>
+      <li class="breadcrumb-item active" aria-current="page"><%= sayfa.baslik %></li>
+    </ol>
+  </nav>
+
+  <div class="row g-3">
+    <div class="col-lg-3">
+      <aside class="kart kurumsal-menu">
+        <% Object.entries(gruplar).forEach(([grup, liste]) => { %>
+          <div class="km-grup"><%= grup %></div>
+          <% liste.forEach(([s, v]) => { %>
+            <a href="/<%= s %>" class="<%= s === slug ? 'aktif' : '' %>" <%= s === slug ? 'aria-current=page' : '' %>><i class="bi bi-<%= v.ikon %>"></i><%= v.baslik %></a>
+          <% }) %>
+        <% }) %>
+        <div class="km-grup">Diğer</div>
+        <a href="/soru-cevap"><i class="bi bi-chat-square-text"></i>Soru & cevap</a>
+        <a href="/site-haritasi"><i class="bi bi-diagram-3"></i>Site haritası</a>
+      </aside>
+    </div>
+
+    <div class="col-lg-9">
+      <article class="kart kurumsal-icerik">
+        <header class="ki-ust">
+          <span class="ki-ikon"><i class="bi bi-<%= sayfa.ikon %>"></i></span>
+          <div>
+            <h1 class="sayfa-baslik"><%= sayfa.baslik %></h1>
+            <p class="sayfa-alt mb-0"><%= sayfa.aciklama %></p>
+          </div>
+        </header>
+        <% if (yasal) { %>
+          <div class="ders-notu"><i class="bi bi-mortarboard"></i> Bu metin bir web programlama ders projesi için hazırlanmış örnektir. CompMarkt gerçek bir şirket değildir, gerçek satış yapılmaz. Son güncelleme: <%= guncellemeTarihi %>.</div>
+        <% } %>
+
+        <div class="metin">
+        <% if (slug === 'hakkimizda') { %>
+          <p class="lead">CompMarkt, bilgisayarını kendi toplamak isteyenler için kurulmuş bir donanım mağazasıdır. Ekran kartından monitöre, sistem toplamak için gereken tüm parçaları tek yerde bulursun.</p>
+          <div class="row g-3 my-2">
+            <div class="col-sm-4"><div class="rakam-kutu"><b><%= kategoriler.length %></b><span>Kategori</span></div></div>
+            <div class="col-sm-4"><div class="rakam-kutu"><b><%= kategoriler.reduce((t, k) => t + Number(k.urun_sayisi || 0), 0) %></b><span>Ürün</span></div></div>
+            <div class="col-sm-4"><div class="rakam-kutu"><b>2 yıl</b><span>Resmi garanti</span></div></div>
+          </div>
+          <h2>Ne yapıyoruz?</h2>
+          <p>Ürün adları, fiyatları ve görselleri gerçek bir perakendeciden (MediaMarkt Türkiye) alınmıştır; böylece site gerçek bir mağaza gibi davranır. Her ürün sayfasında teknik özellikler, açıklama ve ürün hakkında uzmana soru sorabileceğin bir bölüm bulunur.</p>
+          <h2>Bizi farklı kılan: 3D Sepet</h2>
+          <p>Sepetine eklediğin parçalar sanal bir kasada birleşir. Kasanın modeli, seçtiğin kasaya göre değişir; monitör, klavye, mouse ve kulaklık da masanın üzerinde görünür. Eksik parçaları ve uyumsuzlukları (soket, bellek tipi, güç kaynağı yeterliliği, kasa boyutu) anında görürsün.</p>
+          <h2>Değerlerimiz</h2>
+          <ul>
+            <li><strong>Şeffaf fiyat:</strong> Gösterilen fiyata KDV dahildir, ödeme adımında sürpriz ücret çıkmaz.</li>
+            <li><strong>Güvenlik:</strong> Şifreler bcrypt ile saklanır, tüm formlar CSRF korumalıdır, kart bilgisi kaydedilmez.</li>
+            <li><strong>Kişisel verilere saygı:</strong> Reklam veya izleme çerezi kullanmayız. Ayrıntılar <a href="/kvkk-aydinlatma-metni">KVKK aydınlatma metninde</a>.</li>
+          </ul>
+          <h2>Şirket bilgileri</h2>
+          <dl class="bilgi-tablosu">
+            <dt>Ünvan</dt><dd><%= SIRKET.unvan %></dd>
+            <dt>Adres</dt><dd><%= SIRKET.adres %></dd>
+            <dt>MERSİS no</dt><dd><%= SIRKET.mersis %></dd>
+            <dt>Telefon</dt><dd><%= SIRKET.telefon %></dd>
+            <dt>E-posta</dt><dd><%= SIRKET.eposta %></dd>
+          </dl>
+
+        <% } else if (slug === 'iletisim') { %>
+          <div class="row g-4">
+            <div class="col-md-5">
+              <ul class="iletisim-kartlari">
+                <li><i class="bi bi-telephone"></i><div><strong>Müşteri hizmetleri</strong><%= SIRKET.telefon %><small><%= SIRKET.calisma %></small></div></li>
+                <li><i class="bi bi-envelope"></i><div><strong>E-posta</strong><%= SIRKET.eposta %><small>En geç 1 iş günü içinde yanıt</small></div></li>
+                <li><i class="bi bi-geo-alt"></i><div><strong>Adres</strong><%= SIRKET.adres %></div></li>
+                <li><i class="bi bi-shield-lock"></i><div><strong>KVKK başvuruları</strong><%= SIRKET.kvkkEposta %></div></li>
+              </ul>
+              <p class="small text-secondary">Sipariş sorularında sipariş numaranı yazarsan daha hızlı yardımcı oluruz. Sık sorulan sorular için <a href="/sikca-sorulan-sorular">SSS sayfasına</a> bakabilirsin.</p>
+            </div>
+            <div class="col-md-7">
+              <form action="/iletisim" method="post" novalidate data-form-denetle class="iletisim-formu">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="gizli-alan" aria-hidden="true"><label>Web adresi <input name="web_adresi" tabindex="-1" autocomplete="off"></label></div>
+                <div class="row g-3">
+                  <div class="col-sm-6">
+                    <label class="form-label" for="ad_soyad">Ad soyad</label>
+                    <input class="form-control <%= alan('ad_soyad') %>" id="ad_soyad" name="ad_soyad" value="<%= form.ad_soyad %>" autocomplete="name" maxlength="100" required>
+                    <div class="invalid-feedback"><%= hatalar.ad_soyad || '' %></div>
+                  </div>
+                  <div class="col-sm-6">
+                    <label class="form-label" for="eposta">E-posta</label>
+                    <input class="form-control <%= alan('eposta') %>" id="eposta" name="eposta" type="email" value="<%= form.eposta %>" autocomplete="email" maxlength="150" required data-eposta-denetle>
+                    <div class="invalid-feedback"><%= hatalar.eposta || '' %></div>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label" for="konu">Konu</label>
+                    <select class="form-select <%= alan('konu') %>" id="konu" name="konu" required>
+                      <option value="">Seçin</option>
+                      <% KONULAR.forEach(k => { %><option <%= form.konu === k ? 'selected' : '' %>><%= k %></option><% }) %>
+                    </select>
+                    <div class="invalid-feedback"><%= hatalar.konu || '' %></div>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label" for="mesaj">Mesajın</label>
+                    <textarea class="form-control <%= alan('mesaj') %>" id="mesaj" name="mesaj" rows="5" minlength="20" maxlength="3000" required data-sayac="3000"><%= form.mesaj || '' %></textarea>
+                    <div class="invalid-feedback"><%= hatalar.mesaj || '' %></div>
+                  </div>
+                  <div class="col-12">
+                    <div class="form-check">
+                      <input class="form-check-input <%= alan('kvkk') %>" type="checkbox" name="kvkk" value="1" id="kvkk" required>
+                      <label class="form-check-label small" for="kvkk">Kişisel verilerimin talebimin yanıtlanması amacıyla işlenmesine ilişkin <a href="/kvkk-aydinlatma-metni" target="_blank" rel="noopener">aydınlatma metnini</a> okudum.</label>
+                      <div class="invalid-feedback"><%= hatalar.kvkk || '' %></div>
+                    </div>
+                  </div>
+                  <div class="col-12"><button class="btn btn-cm" type="submit"><i class="bi bi-send me-1"></i> Mesajı gönder</button></div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+        <% } else if (slug === 'sikca-sorulan-sorular') { %>
+          <%
+            const sss = [
+              ['Sipariş', [
+                ['Sipariş vermek için üye olmam gerekiyor mu?', 'Evet. Siparişlerini takip edebilmen, iade ve iptal işlemlerini yapabilmen için ödeme adımında giriş yapman ya da birkaç saniyede üye olman istenir. Sepetin girişten sonra da korunur.'],
+                ['Siparişimi nasıl takip ederim?', 'Hesabım > Siparişlerim sayfasında her siparişin durumunu (alındı, hazırlanıyor, kargoda, teslim edildi) ve kargo takip numarasını görebilirsin.'],
+                ['Siparişimi iptal edebilir miyim?', 'Sipariş "alındı" durumundayken Siparişlerim sayfasından tek tıkla iptal edebilirsin. Hazırlanmaya başlayan siparişler için teslim aldıktan sonra iade talebi oluşturabilirsin.']
+              ]],
+              ['Ödeme', [
+                ['Hangi ödeme yöntemleri var?', 'Kredi/banka kartı, kapıda ödeme (nakit veya kart) ve havale/EFT. Mağazadan teslim seçeneğinde kapıda ödeme kullanılamaz.'],
+                ['Kart bilgilerim saklanıyor mu?', 'Hayır. Kart numarası, son kullanma tarihi ve CVV hiçbir şekilde veritabanına yazılmaz; siparişte yalnızca kart türü ve son 4 hane (ör. Visa •••• 1111) görünür. Bu bir ders projesi olduğu için yalnızca test kartları kabul edilir.'],
+                ['Fiyatlara KDV dahil mi?', 'Evet, sitedeki tüm fiyatlara KDV dahildir.']
+              ]],
+              ['Kargo ve teslimat', [
+                ['Kargo ücreti ne kadar?', `₺${tl(config.ucretsizKargoLimiti).replace(',00', '')} ve üzeri siparişlerde kargo ücretsizdir. Altındaki siparişlerde kargo ücreti ₺${tl(config.kargoUcreti)} olarak sepette gösterilir. Mağazadan teslim her zaman ücretsizdir.`],
+                ['Siparişim ne zaman gelir?', 'Hafta içi saat 15.00\'e kadar verilen siparişler aynı gün kargoya verilir. Teslimat bölgene göre 1-3 iş günü sürer.']
+              ]],
+              ['İade, garanti ve 3D Sepet', [
+                ['İade süresi ne kadar?', 'Teslim tarihinden itibaren 14 gün içinde ürünü koşulsuz iade edebilirsin. Ayrıntılar iade ve değişim sayfasında.'],
+                ['Ürünlerin garantisi var mı?', 'Tüm ürünler distribütör veya üretici garantilidir (en az 2 yıl). Arızalı ürünleri garanti ve servis sayfasındaki adımlarla gönderebilirsin.'],
+                ['3D Sepet nedir?', 'Sepetindeki parçaları sanal bir kasada birleştirip gösteren özelliğimizdir. Parçaları ayırarak inceleyebilir, eksik parçaları ve uyumluluk uyarılarını görebilirsin. Monitör, klavye, mouse ve kulaklık da masa üzerinde görünür.']
+              ]]
+            ];
+          %>
+          <% sss.forEach(([grup, liste], gi) => { %>
+            <h2><%= grup %></h2>
+            <div class="accordion sss-liste mb-3" id="sss<%= gi %>">
+              <% liste.forEach(([soru, cevap], i) => { const id = `sss${gi}-${i}`; %>
+                <div class="accordion-item">
+                  <h3 class="accordion-header"><button class="accordion-button <%= gi === 0 && i === 0 ? '' : 'collapsed' %>" type="button" data-bs-toggle="collapse" data-bs-target="#<%= id %>" aria-expanded="<%= gi === 0 && i === 0 %>" aria-controls="<%= id %>"><%= soru %></button></h3>
+                  <div id="<%= id %>" class="accordion-collapse collapse <%= gi === 0 && i === 0 ? 'show' : '' %>" data-bs-parent="#sss<%= gi %>"><div class="accordion-body"><%= cevap %></div></div>
+                </div>
+              <% }) %>
+            </div>
+          <% }) %>
+          <p class="mb-0">Sorunun cevabını bulamadın mı? <a href="/iletisim">Bize yaz</a> ya da ürün sayfasındaki <a href="/soru-cevap">soru & cevap</a> bölümünü kullan.</p>
+
+        <% } else if (slug === 'kargo-ve-teslimat') { %>
+          <div class="row g-3 mb-2">
+            <div class="col-sm-4"><div class="rakam-kutu"><b>₺<%= tl(config.ucretsizKargoLimiti).replace(',00', '') %>+</b><span>Ücretsiz kargo</span></div></div>
+            <div class="col-sm-4"><div class="rakam-kutu"><b>15.00</b><span>Aynı gün kargo için son saat</span></div></div>
+            <div class="col-sm-4"><div class="rakam-kutu"><b>1-3 gün</b><span>Teslimat süresi</span></div></div>
+          </div>
+          <h2>Kargo ücreti</h2>
+          <p>₺<%= tl(config.ucretsizKargoLimiti) %> ve üzeri siparişlerde kargo ücretsizdir. Bu tutarın altındaki siparişlerde ₺<%= tl(config.kargoUcreti) %> kargo ücreti alınır ve ödeme adımından önce sepette açıkça gösterilir.</p>
+          <h2>Teslimat süresi</h2>
+          <p>Hafta içi saat 15.00'e kadar verilen ve stokta bulunan ürünler aynı gün kargoya teslim edilir. Teslimat, bulunduğun ile göre genellikle 1-3 iş günü sürer. Siparişin kargoya verildiğinde takip numarası Siparişlerim sayfasına eklenir.</p>
+          <h2>Mağazadan teslim</h2>
+          <p>Ödeme adımında "Mağazadan teslim al" seçeneğini seçersen kargo ücreti ödemezsin. Siparişin hazır olduğunda e-posta ile haber verilir; kimliğini göstererek <%= SIRKET.adres %> adresindeki mağazamızdan teslim alabilirsin.</p>
+          <h2>Teslim alırken</h2>
+          <ul>
+            <li>Paketi kuryenin yanında kontrol et. Hasarlı pakette tutanak tutturarak teslim almayabilirsin.</li>
+            <li>Ekran kartı, anakart gibi hassas ürünler darbeye karşı ek koruma ile paketlenir.</li>
+          </ul>
+
+        <% } else if (slug === 'iade-ve-degisim') { %>
+          <p class="lead">Teslim aldığın ürünü 14 gün içinde, gerekçe göstermeden iade edebilirsin (6502 sayılı Tüketicinin Korunması Hakkında Kanun, cayma hakkı).</p>
+          <h2>Nasıl iade ederim?</h2>
+          <ol>
+            <li>Hesabım > Siparişlerim sayfasında teslim edilen siparişi aç ve <strong>İade talebi oluştur</strong>'a bas ya da <a href="/iletisim?konu=<%= encodeURIComponent('İade ve değişim') %>">iletişim formundan</a> sipariş numaranla bize yaz.</li>
+            <li>E-posta ile gönderilen anlaşmalı kargo koduyla ürünü ücretsiz gönder.</li>
+            <li>Ürün depomuza ulaştıktan sonra en geç 14 gün içinde ödemen, ödeme yaptığın yönteme iade edilir.</li>
+          </ol>
+          <h2>İade koşulları</h2>
+          <ul>
+            <li>Ürün, kutusu, aksesuarları ve faturasıyla birlikte gönderilmelidir.</li>
+            <li>Kullanım nedeniyle değer kaybı oluşmuşsa (fiziksel hasar, sökülmüş soğutucu macunu vb.) bu kayıp iade tutarından düşülebilir.</li>
+            <li>Sipariş henüz hazırlanmadıysa iade yerine doğrudan Siparişlerim sayfasından iptal edebilirsin.</li>
+          </ul>
+          <h2>Değişim</h2>
+          <p>Yanlış ya da hasarlı ürün gönderildiyse kargo ücreti bize ait olmak üzere ürünü değiştiririz. Arızalı ürünler için <a href="/garanti-ve-servis">garanti ve servis</a> sayfasına bak.</p>
+
+        <% } else if (slug === 'garanti-ve-servis') { %>
+          <p class="lead">CompMarkt'ta satılan tüm ürünler Türkiye distribütörü veya üretici garantisi altındadır (en az 2 yıl).</p>
+          <h2>Garanti süreci</h2>
+          <ol>
+            <li>Arızayı <a href="/iletisim?konu=<%= encodeURIComponent('Garanti ve servis') %>">iletişim formundan</a> sipariş numaran ve arıza açıklamasıyla bildir.</li>
+            <li>Ürünü faturası ve tüm aksesuarlarıyla, sana iletilen ücretsiz kargo koduyla gönder.</li>
+            <li>Yetkili servis incelemesi sonrası ürün onarılır, değiştirilir ya da ücret iadesi yapılır. Süreç en fazla 20 iş günü sürer.</li>
+          </ol>
+          <h2>Garanti kapsamı dışındaki durumlar</h2>
+          <ul>
+            <li>Yanlış montaj, fiziksel/sıvı hasarı ve elektriksel aşırı yük kaynaklı arızalar</li>
+            <li>Hız aşırtma (overclock) sınırlarının dışında, voltaj değiştirilerek kullanım</li>
+            <li>Garanti etiketi sökülmüş veya seri numarası okunamayan ürünler</li>
+          </ul>
+
+        <% } else if (slug === 'kvkk-aydinlatma-metni') { %>
+          <p>Bu aydınlatma metni, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi uyarınca, veri sorumlusu sıfatıyla <strong><%= SIRKET.unvan %></strong> ("CompMarkt") tarafından hazırlanmıştır.</p>
+          <h2>1. İşlenen kişisel veriler</h2>
+          <div class="table-responsive">
+            <table class="table table-sm veri-tablosu">
+              <thead><tr><th>Veri kategorisi</th><th>Veriler</th><th>Amaç</th></tr></thead>
+              <tbody>
+                <tr><td>Kimlik</td><td>Ad soyad</td><td>Üyelik, sipariş, fatura</td></tr>
+                <tr><td>İletişim</td><td>E-posta, telefon, teslimat adresi</td><td>Siparişin teslimi, bilgilendirme</td></tr>
+                <tr><td>Müşteri işlem</td><td>Sipariş geçmişi, sepet, favoriler, ürün soruları</td><td>Sözleşmenin ifası, müşteri hizmetleri</td></tr>
+                <tr><td>Finansal</td><td>Kart türü ve son 4 hane (kart numarası saklanmaz)</td><td>Ödemenin kaydı</td></tr>
+                <tr><td>İşlem güvenliği</td><td>IP adresi, oturum kaydı, şifre özeti (bcrypt)</td><td>Bilgi güvenliği, 5651 sayılı Kanun yükümlülükleri</td></tr>
+                <tr><td>Pazarlama</td><td>E-bülten için e-posta (yalnızca açık rızayla)</td><td>Kampanya bilgilendirmesi</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h2>2. İşleme amaçları ve hukuki sebepler</h2>
+          <p>Kişisel verileriniz; üyelik ve mesafeli satış sözleşmesinin kurulması ve ifası (KVKK m.5/2-c), hukuki yükümlülüklerin yerine getirilmesi (m.5/2-ç), meşru menfaatlerimiz için zorunlu olması (m.5/2-f) ve ticari elektronik ileti için açık rızanız (m.5/1) hukuki sebeplerine dayanarak işlenir.</p>
+          <h2>3. Aktarım</h2>
+          <p>Verileriniz yalnızca siparişin teslimi için anlaşmalı kargo şirketine, ödemenin gerçekleştirilmesi için ödeme kuruluşuna ve yasal talep halinde yetkili kamu kurumlarına aktarılır. Yurt dışına aktarım yapılmaz.</p>
+          <h2>4. Toplama yöntemi</h2>
+          <p>Veriler; üyelik, ödeme, iletişim ve e-bülten formları ile site kullanımı sırasında oluşan oturum kayıtları aracılığıyla elektronik ortamda toplanır.</p>
+          <h2>5. Saklama süresi</h2>
+          <p>Üyelik verileri üyelik süresince, sipariş ve fatura kayıtları ilgili mevzuat gereği 10 yıl, oturum ve trafik kayıtları 2 yıl saklanır; sürenin sonunda silinir veya anonim hale getirilir.</p>
+          <h2>6. Haklarınız (KVKK m.11)</h2>
+          <ul>
+            <li>Kişisel verilerinizin işlenip işlenmediğini öğrenme ve bilgi talep etme,</li>
+            <li>İşleme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme,</li>
+            <li>Aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini isteme,</li>
+            <li>Silinmesini veya yok edilmesini isteme ve bu işlemlerin aktarılan kişilere bildirilmesini talep etme,</li>
+            <li>Otomatik sistemlerle analiz sonucu aleyhinize bir sonuca itiraz etme ve zarara uğramanız halinde tazminat talep etme.</li>
+          </ul>
+          <p>Başvurularınızı <strong><%= SIRKET.kvkkEposta %></strong> adresine veya <%= SIRKET.adres %> adresine yazılı olarak iletebilirsiniz. Başvurular en geç 30 gün içinde ücretsiz olarak yanıtlanır.</p>
+
+        <% } else if (slug === 'gizlilik-politikasi') { %>
+          <p>CompMarkt olarak gizliliğinize önem veriyoruz. Bu politika, sitemizi kullanırken hangi bilgilerin toplandığını ve nasıl korunduğunu açıklar.</p>
+          <h2>Topladığımız bilgiler</h2>
+          <p>Üye olurken ad soyad ve e-posta adresinizi, sipariş verirken telefon ve teslimat adresinizi alırız. Ayrıntılı liste için <a href="/kvkk-aydinlatma-metni">KVKK aydınlatma metnine</a> bakın.</p>
+          <h2>Bilgilerinizi nasıl koruyoruz?</h2>
+          <ul>
+            <li>Şifreler geri çevrilemeyen bcrypt özetleri olarak saklanır; çalışanlarımız dahil kimse şifrenizi göremez.</li>
+            <li>Tüm formlar CSRF saldırılarına karşı korunur, giriş denemeleri sınırlandırılır.</li>
+            <li>Kart numarası, son kullanma tarihi ve CVV kaydedilmez.</li>
+            <li>Oturum çerezleri <code>HttpOnly</code> ve <code>SameSite</code> ayarlarıyla korunur.</li>
+            <li>Şifre değiştirdiğinizde diğer cihazlardaki oturumlarınız kapatılır.</li>
+          </ul>
+          <h2>Bilgilerinizi kimseye satmayız</h2>
+          <p>Kişisel verileriniz reklam amaçlı üçüncü kişilerle paylaşılmaz. Sitede reklam veya izleme (takip) çerezi bulunmaz.</p>
+          <h2>Hesabınızı yönetme</h2>
+          <p>Ad soyad, e-posta ve şifrenizi <a href="/hesabim/profil">Profil ve şifre</a> sayfasından değiştirebilirsiniz. Hesabınızın silinmesini <a href="/iletisim">iletişim formundan</a> talep edebilirsiniz.</p>
+
+        <% } else if (slug === 'cerez-politikasi') { %>
+          <p>Çerezler, ziyaret ettiğiniz sitenin tarayıcınıza kaydettiği küçük metin dosyalarıdır. CompMarkt yalnızca aşağıdaki çerezleri kullanır:</p>
+          <div class="table-responsive">
+            <table class="table table-sm veri-tablosu">
+              <thead><tr><th>Çerez</th><th>Tür</th><th>Amaç</th><th>Süre</th></tr></thead>
+              <tbody>
+                <tr><td><code>compmarkt.sid</code></td><td>Zorunlu</td><td>Oturum: giriş durumu, sepet, bildirimler, form güvenlik anahtarı (CSRF)</td><td>7 gün</td></tr>
+                <tr><td><code>hatirla_eposta</code></td><td>İşlevsel</td><td>"Beni hatırla" seçildiğinde e-posta adresini hatırlamak</td><td><%= config.hatirlaGun %> gün</td></tr>
+                <tr><td><code>cm_cerez</code> (localStorage)</td><td>Zorunlu</td><td>Çerez tercihinizi hatırlamak</td><td>Silinene kadar</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h2>Reklam ve analiz çerezleri</h2>
+          <p>Sitede reklam, sosyal medya veya üçüncü taraf analiz (izleme) çerezi kullanılmaz. Ziyaretçi sayacı sunucuda anonim olarak tutulur ve çerez gerektirmez.</p>
+          <h2>Tercihlerinizi yönetme</h2>
+          <p>Tarayıcınızın ayarlarından çerezleri silebilir veya engelleyebilirsiniz. Zorunlu çerezleri engellerseniz giriş yapma ve sepet gibi özellikler çalışmaz.</p>
+          <button type="button" class="btn btn-cizgi" data-cerez-sifirla><i class="bi bi-arrow-repeat me-1"></i> Çerez tercihimi sıfırla</button>
+
+        <% } else if (slug === 'uyelik-sozlesmesi') { %>
+          <h2>1. Taraflar</h2>
+          <p>Bu sözleşme, <%= SIRKET.unvan %> ("CompMarkt") ile siteye üye olan kişi ("Üye") arasında, üyelik formunun onaylanmasıyla elektronik ortamda kurulur.</p>
+          <h2>2. Üyelik</h2>
+          <ul>
+            <li>Üye, kayıt sırasında verdiği bilgilerin doğru ve güncel olduğunu kabul eder.</li>
+            <li>Şifrenin gizliliğinden üye sorumludur. Hesabın yetkisiz kullanıldığından şüphelenen üye şifresini değiştirmeli ve CompMarkt'a bildirmelidir.</li>
+            <li>Bir e-posta adresiyle yalnızca bir hesap açılabilir.</li>
+          </ul>
+          <h2>3. Kullanım kuralları</h2>
+          <p>Üye; ürün sorularında hakaret, reklam veya hukuka aykırı içerik paylaşmamayı, siteye zarar verecek otomatik araçlar kullanmamayı kabul eder. Bu kurallara uymayan içerikler yayından kaldırılabilir, hesap askıya alınabilir.</p>
+          <h2>4. Kişisel veriler</h2>
+          <p>Üyenin kişisel verileri <a href="/kvkk-aydinlatma-metni">KVKK aydınlatma metni</a> ve <a href="/gizlilik-politikasi">gizlilik politikası</a> kapsamında işlenir.</p>
+          <h2>5. Sözleşmenin sona ermesi</h2>
+          <p>Üye dilediği zaman üyeliğinin sonlandırılmasını talep edebilir. Yasal saklama yükümlülüğü bulunan sipariş kayıtları bu durumda da mevzuatta öngörülen süre boyunca saklanır.</p>
+
+        <% } else if (slug === 'mesafeli-satis-sozlesmesi') { %>
+          <h2>Madde 1 - Taraflar</h2>
+          <p><strong>Satıcı:</strong> <%= SIRKET.unvan %>, <%= SIRKET.adres %>, <%= SIRKET.telefon %>, <%= SIRKET.eposta %><br><strong>Alıcı:</strong> Ödeme sayfasında bilgileri yer alan kişi.</p>
+          <h2>Madde 2 - Konu</h2>
+          <p>Bu sözleşmenin konusu, Alıcı'nın CompMarkt internet sitesinden elektronik ortamda sipariş verdiği ürünlerin satışı ve teslimine ilişkin olarak 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümleri gereğince tarafların hak ve yükümlülüklerinin belirlenmesidir.</p>
+          <h2>Madde 3 - Ürün, fiyat ve ödeme</h2>
+          <p>Ürünlerin cinsi, adedi, KDV dahil satış fiyatı, kargo ücreti ve ödeme şekli sipariş özetinde ve sipariş onay e-postasında belirtildiği gibidir.</p>
+          <h2>Madde 4 - Teslimat</h2>
+          <p>Ürünler, sipariş onayından itibaren en geç 30 gün içinde Alıcı'nın belirttiği adrese teslim edilir. Ürün stokta yoksa Alıcı bilgilendirilir ve ödemesi 14 gün içinde iade edilir.</p>
+          <h2>Madde 5 - Cayma hakkı</h2>
+          <p>Alıcı, ürünü teslim aldığı tarihten itibaren 14 gün içinde herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin sözleşmeden cayma hakkına sahiptir. Cayma bildirimi <%= SIRKET.eposta %> adresine veya Hesabım sayfası üzerinden yapılabilir. Satıcı, bildirimin ulaşmasından itibaren 14 gün içinde ödemeyi iade eder.</p>
+          <h2>Madde 6 - Cayma hakkının kullanılamayacağı durumlar</h2>
+          <p>Ambalajı açılmış yazılım ve dijital içerikler ile Alıcı'nın istekleri doğrultusunda kişiselleştirilmiş ürünlerde cayma hakkı kullanılamaz.</p>
+          <h2>Madde 7 - Uyuşmazlıklar</h2>
+          <p>Uyuşmazlıklarda, Ticaret Bakanlığınca ilan edilen parasal sınırlar dahilinde Alıcı'nın yerleşim yerindeki tüketici hakem heyetleri, bu sınırları aşan durumlarda tüketici mahkemeleri yetkilidir.</p>
+
+        <% } else if (slug === 'on-bilgilendirme-formu') { %>
+          <p>Bu form, Mesafeli Sözleşmeler Yönetmeliği'nin 5. maddesi uyarınca sipariş onaylanmadan önce Alıcı'yı bilgilendirmek amacıyla hazırlanmıştır.</p>
+          <dl class="bilgi-tablosu">
+            <dt>Satıcı</dt><dd><%= SIRKET.unvan %></dd>
+            <dt>Adres</dt><dd><%= SIRKET.adres %></dd>
+            <dt>İletişim</dt><dd><%= SIRKET.telefon %> · <%= SIRKET.eposta %></dd>
+            <dt>Ürün ve fiyat</dt><dd>Ödeme sayfasındaki sipariş özetinde (KDV dahil) gösterilir.</dd>
+            <dt>Kargo</dt><dd>₺<%= tl(config.ucretsizKargoLimiti) %> ve üzeri siparişlerde ücretsiz, altında ₺<%= tl(config.kargoUcreti) %>. Mağazadan teslim ücretsiz.</dd>
+            <dt>Ödeme</dt><dd>Kredi/banka kartı, kapıda ödeme veya havale/EFT</dd>
+            <dt>Teslimat süresi</dt><dd>1-3 iş günü (en geç 30 gün)</dd>
+            <dt>Cayma hakkı</dt><dd>Teslimden itibaren 14 gün, gerekçe göstermeden</dd>
+            <dt>Şikâyet ve itiraz</dt><dd><%= SIRKET.eposta %> veya tüketici hakem heyetleri</dd>
+          </dl>
+          <p class="mb-0">Siparişi onaylayarak bu formu okuduğunuzu ve <a href="/mesafeli-satis-sozlesmesi">mesafeli satış sözleşmesini</a> kabul ettiğinizi beyan edersiniz.</p>
+        <% } %>
+        </div>
+      </article>
+    </div>
+  </div>
+</div>
+<%- include('partials/alt') %>

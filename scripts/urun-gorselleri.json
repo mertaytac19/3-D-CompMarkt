@@ -1,0 +1,283 @@
+{
+  "msi-geforce-rtx-5070-ti-16g-ventus-3x-oc-ekran-karti": [
+    "ASSET_MMS_151702185",
+    "ASSET_MMS_151702178",
+    "ASSET_MMS_151702180",
+    "ASSET_MMS_151702181"
+  ],
+  "asus-prime-geforce-rtx-5070-12gb-oc-ekran-karti": [
+    "ASSET_MP_184808172",
+    "ASSET_MP_173174556",
+    "ASSET_MP_173822242",
+    "ASSET_MP_154104677"
+  ],
+  "msi-geforce-rtx-5060-8g-shadow-2x-oc-ekran-karti": [
+    "ASSET_MP_173941586",
+    "ASSET_MP_177678557",
+    "ASSET_MP_181115273",
+    "ASSET_MP_181115274"
+  ],
+  "asus-dual-radeon-rx-9060-xt-16gb-gddr6-ekran-karti": [
+    "ASSET_MP_160294929",
+    "ASSET_MP_173107721",
+    "ASSET_MP_173107722",
+    "ASSET_MP_160294932"
+  ],
+  "pny-geforce-rtx-5080-16gb-oc-ekran-karti": [
+    "ASSET_MP_149732532",
+    "ASSET_MP_149832638",
+    "ASSET_MP_177678635",
+    "ASSET_MP_172577986"
+  ],
+  "amd-ryzen-5-7600-3-8-ghz-am5-islemci": [
+    "ASSET_MMS_174144859",
+    "ASSET_MMS_174144863"
+  ],
+  "amd-ryzen-7-7800x3d-4-2-ghz-am5-islemci": [
+    "ASSET_MP_156597953",
+    "ASSET_MP_185925157",
+    "ASSET_MP_189347101"
+  ],
+  "amd-ryzen-7-9850x3d-4-7-ghz-am5-islemci-kutusuz": [
+    "ASSET_MP_188881834"
+  ],
+  "intel-core-ultra-5-245kf-box-islemci": [
+    "ASSET_MMS_151281146",
+    "ASSET_MMS_151281144"
+  ],
+  "intel-core-i5-14600kf-3-5-ghz-lga1700-islemci-kutusuz": [
+    "ASSET_MP_175927767"
+  ],
+  "asus-tuf-gaming-b860-plus-wifi-lga1851-ddr5-atx-anakart": [
+    "ASSET_MMS_163700104",
+    "ASSET_MMS_163700106",
+    "ASSET_MMS_163700108"
+  ],
+  "asus-b850-max-gaming-wifi-w-am5-atx-anakart": [
+    "ASSET_MMS_163744544",
+    "ASSET_MMS_163744545",
+    "ASSET_MMS_163744546"
+  ],
+  "msi-pro-b840m-b-am5-ddr5-matx-anakart": [
+    "ASSET_MMS_157625399",
+    "ASSET_MMS_157625394",
+    "ASSET_MMS_157625396",
+    "ASSET_MMS_157625397"
+  ],
+  "msi-mag-b850-tomahawk-max-wifi-am5-ddr5-atx-anakart": [
+    "ASSET_MP_154477816",
+    "ASSET_MP_154477817",
+    "ASSET_MP_161106301",
+    "ASSET_MP_161106303"
+  ],
+  "xpg-lancer-blade-16gb-ddr5-6000mhz-cl48-ram-siyah": [
+    "ASSET_MMS_170621915",
+    "ASSET_MMS_170621916",
+    "ASSET_MMS_170621917"
+  ],
+  "g-skill-ripjaws-s5-32gb-2x16gb-ddr5-6000mhz-cl36-ram": [
+    "ASSET_MMS_170706961",
+    "ASSET_MMS_170706962",
+    "ASSET_MMS_170706963"
+  ],
+  "corsair-vengeance-rgb-32gb-2x16gb-ddr5-5600mhz-cl36-ram": [
+    "ASSET_MP_173106833",
+    "ASSET_MP_170768171",
+    "ASSET_MP_173106836",
+    "ASSET_MP_151567273"
+  ],
+  "kingston-fury-beast-32gb-ddr4-3600mhz-cl18-ram": [
+    "ASSET_MP_175349540",
+    "ASSET_MP_141521864",
+    "ASSET_MP_142085186",
+    "ASSET_MP_141521865"
+  ],
+  "kingston-nv3-1tb-m-2-pcie-4-0-nvme-ssd": [
+    "ASSET_MMS_171738741",
+    "ASSET_MMS_171738742",
+    "ASSET_MMS_171738743"
+  ],
+  "crucial-e100-1tb-m-2-pcie-gen4-nvme-ssd": [
+    "ASSET_MMS_164037152",
+    "ASSET_MMS_164037154"
+  ],
+  "samsung-990-pro-4tb-m-2-nvme-ssd": [
+    "ASSET_MP_155078889",
+    "ASSET_MP_155078897",
+    "ASSET_MP_173106815",
+    "ASSET_MP_182826433"
+  ],
+  "samsung-990-evo-plus-2tb-m-2-nvme-ssd": [
+    "ASSET_MP_155078497",
+    "ASSET_MP_155078498",
+    "ASSET_MP_170845971",
+    "ASSET_MP_182826457"
+  ],
+  "msi-spatium-m560-2tb-pcie-5-0-nvme-m-2-ssd": [
+    "ASSET_MP_165169759",
+    "ASSET_MP_165169761",
+    "ASSET_MP_165169763",
+    "ASSET_MP_165169764"
+  ],
+  "rampage-rage-p10-850w-80-plus-gold-tam-moduler-guc-kaynagi": [
+    "ASSET_MMS_159939102",
+    "ASSET_MMS_159939088",
+    "ASSET_MMS_159939091",
+    "ASSET_MMS_159939093"
+  ],
+  "msi-mag-a750gls-pcie5-750w-80-plus-gold-guc-kaynagi": [
+    "ASSET_MP_169490025",
+    "ASSET_MP_172576475",
+    "ASSET_MP_172576476",
+    "ASSET_MP_172576477"
+  ],
+  "msi-mpg-a1000gs-pcie5-1000w-80-plus-gold-guc-kaynagi": [
+    "ASSET_MP_156524673",
+    "ASSET_MP_155942353",
+    "ASSET_MP_156524674",
+    "ASSET_MP_185928004"
+  ],
+  "zalman-teramax-ii-se-850w-80-plus-gold-moduler-guc-kaynagi": [
+    "ASSET_MP_190138099",
+    "ASSET_MP_190138101",
+    "ASSET_MP_190138102",
+    "ASSET_MP_190138103"
+  ],
+  "msi-mag-forge-120a-airflow-temperli-cam-atx-kasa": [
+    "ASSET_MMS_148123881",
+    "ASSET_MMS_148123883",
+    "ASSET_MMS_148123884",
+    "ASSET_MMS_148123886"
+  ],
+  "nzxt-h9-flow-rgb-2025-beyaz-mid-tower-kasa": [
+    "ASSET_MP_172978868",
+    "ASSET_MP_172978869",
+    "ASSET_MP_172978870",
+    "ASSET_MP_172978871"
+  ],
+  "hyte-y70-touch-infinite-gaming-kasa": [
+    "ASSET_MP_154828160"
+  ],
+  "rampage-azza-v2-temperli-cam-argb-atx-kasa-siyah": [
+    "ASSET_MMS_149440668",
+    "ASSET_MMS_149440665",
+    "ASSET_MMS_149440666",
+    "ASSET_MMS_149440667"
+  ],
+  "zalman-alpha2-se-a36-argb-sivi-sogutucu-siyah": [
+    "ASSET_MMS_171016661",
+    "ASSET_MMS_171016662",
+    "ASSET_MMS_171016663",
+    "ASSET_MMS_171016664"
+  ],
+  "rampage-octagon-c70-argb-hava-sogutucu-beyaz": [
+    "ASSET_MMS_171852054",
+    "ASSET_MMS_171852059",
+    "ASSET_MMS_171852060",
+    "ASSET_MMS_171852062"
+  ],
+  "asus-rog-strix-lc-iii-360-argb-sivi-sogutucu": [
+    "ASSET_MP_168017692",
+    "ASSET_MP_155285515",
+    "ASSET_MP_155285516",
+    "ASSET_MP_154475504"
+  ],
+  "thermaltake-astria-200-argb-120mm-kule-tipi-sogutucu": [
+    "ASSET_MP_154476050",
+    "ASSET_MP_162609142",
+    "ASSET_MP_162609143",
+    "ASSET_MP_162609144"
+  ],
+  "lg-ultragear-27g550b-b-27-inc-300-hz-full-hd-ips-oyuncu-monitoru": [
+    "ASSET_MP_181501476",
+    "ASSET_MP_181501477",
+    "ASSET_MP_181501479",
+    "ASSET_MP_181501481"
+  ],
+  "msi-mag-274f-27-inc-200-hz-full-hd-rapid-ips-oyuncu-monitoru": [
+    "ASSET_MMS_157627344",
+    "ASSET_MMS_157627339",
+    "ASSET_MMS_157627341",
+    "ASSET_MMS_157627342"
+  ],
+  "alienware-aw3226dm-31-5-inc-240-hz-qhd-kavisli-oyuncu-monitoru": [
+    "ASSET_MP_182818553",
+    "ASSET_MP_182818554",
+    "ASSET_MP_182818556",
+    "ASSET_MP_182818557"
+  ],
+  "monster-aryond-a27f-v1-27-inc-200-hz-qhd-fast-ips-oyuncu-monitoru-beyaz": [
+    "ASSET_MMS_175729109",
+    "ASSET_MMS_175729111",
+    "ASSET_MMS_175729112",
+    "ASSET_MMS_175729113"
+  ],
+  "logitech-g213-prodigy-rgb-turkce-q-oyuncu-klavyesi": [
+    "ASSET_MMS_76606703"
+  ],
+  "steelseries-apex-3-tkl-turkce-q-oyuncu-klavyesi-beyaz": [
+    "ASSET_MMS_162308329",
+    "ASSET_MMS_162308330",
+    "ASSET_MMS_162308331",
+    "ASSET_MMS_162308332"
+  ],
+  "logitech-g413-se-tkl-mekanik-turkce-q-oyuncu-klavyesi": [
+    "ASSET_MMS_105970933",
+    "ASSET_MMS_105970934",
+    "ASSET_MMS_105970936",
+    "ASSET_MMS_105970937"
+  ],
+  "havit-kb874l-60-mekanik-oyuncu-klavyesi-siyah": [
+    "ASSET_MMS_157335695",
+    "ASSET_MMS_157335693",
+    "ASSET_MMS_157335694"
+  ],
+  "logitech-g305-lightspeed-kablosuz-oyuncu-mouse-siyah": [
+    "ASSET_MMS_166558066",
+    "ASSET_MMS_76665854",
+    "ASSET_MMS_76665855",
+    "ASSET_MMS_166560551"
+  ],
+  "steelseries-rival-3-gen-2-oyuncu-mouse-beyaz": [
+    "ASSET_MMS_157549287",
+    "ASSET_MMS_157549282",
+    "ASSET_MMS_157549283",
+    "ASSET_MMS_157549284"
+  ],
+  "hyperx-pulsefire-fuse-kablosuz-oyuncu-mouse-siyah": [
+    "ASSET_MMS_158593595",
+    "ASSET_MMS_158593593",
+    "ASSET_MMS_158593594",
+    "ASSET_MMS_188420912"
+  ],
+  "logitech-g-pro-x-superlight-2-dex-kablosuz-oyuncu-mouse-siyah": [
+    "ASSET_MMS_144818964",
+    "ASSET_MMS_144818965",
+    "ASSET_MMS_144818966",
+    "ASSET_MMS_144818967"
+  ],
+  "razer-blackshark-v2-x-kablolu-oyuncu-kulakligi-siyah": [
+    "ASSET_MMS_93226470",
+    "ASSET_MMS_134813541",
+    "ASSET_MMS_134813540",
+    "ASSET_MMS_134813539"
+  ],
+  "logitech-g321-lightspeed-kablosuz-oyuncu-kulakligi-beyaz": [
+    "ASSET_MMS_166811779",
+    "ASSET_MMS_166811785",
+    "ASSET_MMS_166811783",
+    "ASSET_MMS_166811784"
+  ],
+  "steelseries-arctis-nova-1-multi-system-oyuncu-kulakligi-beyaz": [
+    "ASSET_MMS_97794953",
+    "ASSET_MMS_97794955",
+    "ASSET_MMS_97794957",
+    "ASSET_MMS_97794959"
+  ],
+  "jbl-quantum-100m2-kablolu-oyuncu-kulakligi-siyah": [
+    "ASSET_MMS_145464994",
+    "ASSET_MMS_145464917",
+    "ASSET_MMS_145464942",
+    "ASSET_MMS_145464964"
+  ]
+}

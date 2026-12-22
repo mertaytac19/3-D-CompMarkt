@@ -1,0 +1,43 @@
+<%- include('partials/ust') %>
+<div class="container pb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb kirinti">
+      <li class="breadcrumb-item"><a href="/">Ana sayfa</a></li>
+      <li class="breadcrumb-item"><a href="/haberler">Haberler</a></li>
+      <li class="breadcrumb-item active text-truncate" style="max-width:420px" aria-current="page"><%= haber.baslik %></li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <article class="haber-detay">
+        <% if (gorselVar(haber.resim)) { %>
+          <div class="kapak"><img src="<%= haber.resim %>" alt="<%= haber.baslik %>"></div>
+        <% } %>
+        <div class="icerik">
+          <span class="haber-tarih"><i class="bi bi-calendar3"></i> <%= tarih(haber.olusturma) %></span>
+          <h1><%= haber.baslik %></h1>
+          <% if (haber.ozet) { %><p class="ozet"><%= haber.ozet %></p><% } %>
+          <%- paragraflar(haber.icerik) %>
+          <div class="d-flex gap-2 mt-4 pt-3 border-top">
+            <a href="/haberler" class="btn btn-cizgi"><i class="bi bi-arrow-left me-1"></i> Tüm haberler</a>
+            <a href="/firsatlar" class="btn btn-cm"><i class="bi bi-percent me-1"></i> Fırsatlara göz at</a>
+          </div>
+        </div>
+      </article>
+    </div>
+    <aside class="col-lg-4">
+      <div class="kart p-4">
+        <h2 class="h5 fw-bold mb-2">Diğer duyurular</h2>
+        <% digerleri.forEach(d => { %>
+          <a class="diger-haber" href="/haberler/<%= d.slug %>">
+            <span class="dg"><%- urunGorseli(d.resim, d.baslik, 'newspaper') %></span>
+            <span><strong><%= d.baslik %></strong><small><%= tarih(d.olusturma) %></small></span>
+          </a>
+        <% }) %>
+        <% if (!digerleri.length) { %><p class="text-secondary small mb-0">Başka duyuru yok.</p><% } %>
+      </div>
+    </aside>
+  </div>
+</div>
+<%- include('partials/alt') %>

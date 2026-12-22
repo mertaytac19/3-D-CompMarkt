@@ -1,0 +1,74 @@
+<%- include('_ust') %>
+<% const d = DURUMLAR[siparis.durum]; %>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <a href="/admin/siparisler" class="btn btn-cizgi btn-sm"><i class="bi bi-arrow-left me-1"></i> Siparişler</a>
+  <span class="durum <%= d.sinif %>"><%= d.ad %></span>
+  <span class="small text-secondary ms-auto"><%= tarih(siparis.olusturma, true) %> · son güncelleme <%= tarih(siparis.guncelleme, true) %></span>
+</div>
+<div class="row g-3">
+  <div class="col-xl-8">
+    <section class="admin-kart mb-3">
+      <div class="admin-kart-baslik"><h2>Ürünler</h2><span class="small text-secondary"><%= kalemler.reduce((t, k) => t + k.adet, 0) %> adet</span></div>
+      <ul class="admin-liste">
+        <% kalemler.forEach(k => { %>
+          <li>
+            <span class="kucuk-gorsel"><%- urunGorseli(k.resim, k.urun_ad, 'box') %></span>
+            <span class="metin"><strong><%= k.urun_ad %></strong><span><%= k.adet %> × ₺<%= tl(k.birim_fiyat) %></span></span>
+            <strong class="text-nowrap">₺<%= tl(k.birim_fiyat * k.adet) %></strong>
+            <% if (k.urun_id) { %><a href="/admin/urunler/<%= k.urun_id %>/duzenle" class="btn-islem" title="Ürünü düzenle"><i class="bi bi-pencil"></i></a><% } %>
+          </li>
+        <% }) %>
+      </ul>
+      <div class="admin-kart-govde border-top">
+        <div class="ozet-satir"><span>Ara toplam</span><span>₺<%= tl(siparis.ara_toplam) %></span></div>
+        <div class="ozet-satir"><span>Kargo</span><span><%= Number(siparis.kargo) ? '₺' + tl(siparis.kargo) : 'Ücretsiz' %></span></div>
+        <div class="ozet-satir toplam"><strong>Toplam</strong><strong class="fs-5">₺<%= tl(siparis.toplam) %></strong></div>
+      </div>
+    </section>
+    <section class="admin-kart">
+      <div class="admin-kart-baslik"><h2>Müşteri ve teslimat</h2></div>
+      <div class="admin-kart-govde row g-3 small">
+        <div class="col-md-6">
+          <div class="text-secondary fw-semibold mb-1">Alıcı</div>
+          <div class="fw-semibold"><%= siparis.ad_soyad %></div>
+          <div><%= siparis.eposta %></div>
+          <div><%= siparis.telefon %></div>
+          <div class="text-secondary mt-1"><%= siparis.uye_ad ? 'Üye hesabı: ' + siparis.uye_ad : 'Üye hesabı silinmiş' %></div>
+        </div>
+        <div class="col-md-6">
+          <div class="text-secondary fw-semibold mb-1"><%= TESLIMATLAR[siparis.teslimat] %></div>
+          <div><%= siparis.adres %></div>
+          <div><%= siparis.ilce %> / <%= siparis.il %></div>
+          <div class="mt-2"><span class="text-secondary fw-semibold">Ödeme:</span> <%= ODEMELER[siparis.odeme] %><%= siparis.kart_ozet ? ' · ' + siparis.kart_ozet : '' %></div>
+        </div>
+        <% if (siparis.siparis_notu) { %><div class="col-12"><div class="text-secondary fw-semibold mb-1">Sipariş notu</div><em><%= siparis.siparis_notu %></em></div><% } %>
+      </div>
+    </section>
+  </div>
+  <div class="col-xl-4">
+    <section class="admin-kart">
+      <div class="admin-kart-baslik"><h2>Durumu güncelle</h2></div>
+      <% if (siparis.durum === 'iptal') { %>
+        <p class="admin-kart-govde text-secondary mb-0"><i class="bi bi-x-circle"></i> Sipariş iptal edildi, ürünler stoğa iade edildi. İptal edilen sipariş yeniden açılamaz.</p>
+      <% } else { %>
+        <form class="admin-kart-govde" action="/admin/siparisler/<%= siparis.siparis_no %>/durum" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="durum-secici mb-3">
+            <% [...DURUM_SIRASI, 'iptal'].forEach(k => { %>
+              <label>
+                <input type="radio" name="durum" value="<%= k %>" <%= siparis.durum === k ? 'checked' : '' %>>
+                <span><i class="bi bi-<%= DURUMLAR[k].ikon %>"></i> <%= DURUMLAR[k].ad %></span>
+              </label>
+            <% }) %>
+          </div>
+          <label class="form-label" for="kargo_takip">Kargo takip numarası</label>
+          <input class="form-control mb-1" id="kargo_takip" name="kargo_takip" value="<%= siparis.kargo_takip || '' %>" maxlength="40" placeholder="Ör. 1234567890">
+          <div class="form-text mb-3">"Kargoya verildi" seçilirken zorunludur. Müşteri Siparişlerim sayfasında görür.</div>
+          <button class="btn btn-cm w-100" type="submit" data-onay-iptal><i class="bi bi-check2 me-1"></i> Kaydet</button>
+          <p class="small text-secondary mt-2 mb-0">"İptal edildi" seçilirse ürünler otomatik olarak stoğa geri eklenir.</p>
+        </form>
+      <% } %>
+    </section>
+  </div>
+</div>
+<%- include('_alt') %>

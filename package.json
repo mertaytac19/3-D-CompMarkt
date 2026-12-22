@@ -1,0 +1,32 @@
+{
+  "name": "compmarkt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CompMarkt - PC bileşenleri e-ticaret sitesi (Web Programlama dersi projesi)",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "db": "node scripts/veritabani-kur.js",
+    "db:guncelle": "node services/sema.js",
+    "resimler": "node scripts/resimleri-indir.js",
+    "postinstall": "node scripts/resimleri-indir.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "bcrypt": "^6.0.0",
+    "bootstrap": "^5.3.3",
+    "bootstrap-icons": "^1.13.2",
+    "cookie-parser": "^1.4.7",
+    "csurf": "^1.11.0",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.26.4",
+    "three": "^0.187.0"
+  }
+}

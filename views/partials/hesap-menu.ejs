@@ -1,0 +1,26 @@
+<%
+  const hesapLinkleri = [
+    { sekme: 'ozet', adres: '/hesabim', ikon: 'grid', ad: 'Hesap özeti' },
+    { sekme: 'siparisler', adres: '/hesabim/siparisler', ikon: 'box-seam', ad: 'Siparişlerim' },
+    { sekme: 'favoriler', adres: '/hesabim/favoriler', ikon: 'heart', ad: 'Favorilerim', sayi: favoriler.length },
+    { sekme: 'profil', adres: '/hesabim/profil', ikon: 'gear', ad: 'Profil ve şifre' }
+  ];
+%>
+<aside class="hesap-menu kart">
+  <div class="hm-ust">
+    <span class="mh-avatar"><%= kullanici.ad.split(' ').map(p => p[0]).slice(0, 2).join('') %></span>
+    <div class="text-truncate"><strong class="d-block text-truncate"><%= kullanici.ad %></strong><small class="text-secondary text-truncate d-block"><%= kullanici.eposta %></small></div>
+  </div>
+  <nav aria-label="Hesap menüsü">
+    <% hesapLinkleri.forEach(l => { %>
+      <a href="<%= l.adres %>" class="<%= hesapSekme === l.sekme ? 'aktif' : '' %>" <%= hesapSekme === l.sekme ? 'aria-current=page' : '' %>>
+        <i class="bi bi-<%= l.ikon %>"></i><span><%= l.ad %></span><% if (l.sekme === 'favoriler') { %><span class="menu-sayi" data-favori-sayi <%= l.sayi ? '' : 'hidden' %>><%= l.sayi %></span><% } %>
+      </a>
+    <% }) %>
+    <a href="/sepet"><i class="bi bi-cart3"></i><span>Sepetim</span><% if (sepetOzet.adet) { %><span class="menu-sayi"><%= sepetOzet.adet %></span><% } %></a>
+  </nav>
+  <form action="/cikis" method="post" class="hm-cikis">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button type="submit"><i class="bi bi-box-arrow-right"></i> Çıkış yap</button>
+  </form>
+</aside>

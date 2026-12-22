@@ -1,0 +1,55 @@
+<%- include('_ust') %>
+<nav class="sekme-cubugu" aria-label="Mesaj filtresi">
+  <a href="?filtre=okunmamis" class="<%= filtre === 'okunmamis' ? 'aktif' : '' %>">Okunmamış<span><%= sayilar.okunmamis || 0 %></span></a>
+  <a href="?filtre=tum" class="<%= filtre === 'tum' ? 'aktif' : '' %>">Tüm mesajlar<span><%= sayilar.tum || 0 %></span></a>
+  <a href="?filtre=bulten" class="<%= filtre === 'bulten' ? 'aktif' : '' %>">E-bülten aboneleri<span><%= sayilar.bulten || 0 %></span></a>
+</nav>
+
+<% if (filtre === 'bulten') { %>
+  <div class="admin-kart">
+    <div class="admin-kart-baslik"><h2><%= aboneler.length %> abone</h2><span class="small text-secondary">Kayıt ve alt bilgideki form ile toplanır (KVKK onaylı)</span></div>
+    <% if (aboneler.length) { %>
+      <ul class="admin-liste">
+        <% aboneler.forEach(a => { %>
+          <li>
+            <i class="bi bi-envelope-paper text-danger fs-5"></i>
+            <span class="metin"><strong><%= a.eposta %></strong><span><%= tarih(a.olusturma, true) %></span></span>
+            <form action="/admin/bulten/<%= a.id %>/sil" method="post" data-onay="<%= a.eposta %> bülten listesinden çıkarılsın mı?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn-islem sil" type="submit" title="Listeden çıkar" aria-label="<%= a.eposta %> listeden çıkar"><i class="bi bi-trash"></i></button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %><p class="text-secondary p-4 mb-0">Henüz abone yok.</p><% } %>
+  </div>
+<% } else { %>
+  <% if (!mesajlar.length) { %>
+    <div class="admin-kart p-4 text-secondary"><i class="bi bi-check-circle text-success"></i> <%= filtre === 'okunmamis' ? 'Okunmamış mesaj yok.' : 'Henüz mesaj yok.' %></div>
+  <% } %>
+  <% mesajlar.forEach(m => { %>
+    <article class="soru-yonetim <%= m.okundu ? '' : 'cevapsiz' %>">
+      <div class="sy-ust">
+        <span class="avatar"><%= m.ad_soyad.charAt(0) %></span>
+        <div class="flex-grow-1 min-w-0">
+          <strong class="d-block"><%= m.ad_soyad %> <span class="durum durum-kapali ms-1"><%= m.konu %></span></strong>
+          <div class="sy-meta"><a href="mailto:<%= m.eposta %>"><%= m.eposta %></a> · <%= tarih(m.olusturma, true) %><%= m.kullanici_id ? ' · üye' : ' · misafir' %></div>
+        </div>
+        <% if (!m.okundu) { %><span class="durum durum-bekliyor">Yeni</span><% } %>
+      </div>
+      <p class="mesaj-metni"><%= m.mesaj %></p>
+      <div class="d-flex gap-3 justify-content-end">
+        <a class="link-sil small" href="mailto:<%= m.eposta %>?subject=<%= encodeURIComponent('Re: ' + m.konu) %>"><i class="bi bi-reply"></i> Yanıtla</a>
+        <form action="/admin/mesajlar/<%= m.id %>/okundu" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="link-sil small" type="submit"><i class="bi bi-<%= m.okundu ? 'envelope' : 'envelope-open' %>"></i> <%= m.okundu ? 'Okunmadı yap' : 'Okundu işaretle' %></button>
+        </form>
+        <form action="/admin/mesajlar/<%= m.id %>/sil" method="post" data-onay="Bu mesaj silinsin mi?">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="link-sil small" type="submit"><i class="bi bi-trash"></i> Sil</button>
+        </form>
+      </div>
+    </article>
+  <% }) %>
+<% } %>
+<%- include('_alt') %>

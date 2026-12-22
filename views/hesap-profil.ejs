@@ -1,0 +1,69 @@
+<%- include('partials/ust') %>
+<%
+  const alan = ad => hatalar[ad] ? 'is-invalid' : '';
+  const salan = ad => sifreHatalari[ad] ? 'is-invalid' : '';
+%>
+<div class="container pb-4">
+  <%- include('partials/hesap-ust') %>
+  <div class="row g-3">
+    <div class="col-lg-3"><%- include('partials/hesap-menu') %></div>
+    <div class="col-lg-9">
+      <div class="mb-3">
+        <h1 class="sayfa-baslik">Profil ve şifre</h1>
+        <p class="sayfa-alt mb-0">Üyelik: <%= tarih(hesap.olusturma) %> · Son giriş: <%= hesap.son_giris ? tarih(hesap.son_giris, true) : '-' %></p>
+      </div>
+      <div class="row g-3">
+        <div class="col-xl-6">
+          <form class="kart p-4 h-100" action="/hesabim/profil" method="post" novalidate data-form-denetle>
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-person text-danger me-1"></i> Kişisel bilgiler</h2>
+            <div class="mb-3">
+              <label class="form-label" for="ad_soyad">Ad soyad</label>
+              <input class="form-control <%= alan('ad_soyad') %>" id="ad_soyad" name="ad_soyad" value="<%= form.ad_soyad %>" autocomplete="name" maxlength="100" required>
+              <div class="invalid-feedback"><%= hatalar.ad_soyad || '' %></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="eposta">E-posta</label>
+              <input class="form-control <%= alan('eposta') %>" id="eposta" name="eposta" type="email" value="<%= form.eposta %>" autocomplete="email" maxlength="150" required data-eposta-denetle data-ilk="<%= hesap.eposta %>">
+              <div class="invalid-feedback"><%= hatalar.eposta || '' %></div>
+            </div>
+            <div class="mb-3" data-eposta-sifre <%= hatalar.mevcut_sifre || form.eposta !== hesap.eposta ? '' : 'hidden' %>>
+              <label class="form-label" for="profil_sifre">Mevcut şifre <small class="text-secondary fw-normal">(e-posta değişikliği için)</small></label>
+              <input class="form-control <%= alan('mevcut_sifre') %>" id="profil_sifre" name="mevcut_sifre" type="password" autocomplete="current-password">
+              <div class="invalid-feedback"><%= hatalar.mevcut_sifre || '' %></div>
+            </div>
+            <button class="btn btn-cm" type="submit"><i class="bi bi-check2 me-1"></i> Kaydet</button>
+          </form>
+        </div>
+        <div class="col-xl-6">
+          <form class="kart p-4 h-100" action="/hesabim/sifre" method="post" novalidate id="sifre-degistir">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-key text-danger me-1"></i> Şifre değiştir</h2>
+            <div class="mb-3">
+              <label class="form-label" for="mevcut_sifre">Mevcut şifre</label>
+              <input class="form-control <%= salan('mevcut_sifre') %>" id="mevcut_sifre" name="mevcut_sifre" type="password" autocomplete="current-password" required>
+              <div class="invalid-feedback"><%= sifreHatalari.mevcut_sifre || '' %></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="yeni_sifre">Yeni şifre</label>
+              <div class="sifre-alani">
+                <input class="form-control <%= salan('yeni_sifre') %>" id="yeni_sifre" name="yeni_sifre" type="password" autocomplete="new-password" minlength="8" maxlength="72" required data-sifre-guc>
+                <button type="button" class="goster" aria-label="Şifreyi göster"><i class="bi bi-eye"></i></button>
+              </div>
+              <div class="sifre-guc" aria-hidden="true"><span></span></div>
+              <% if (sifreHatalari.yeni_sifre) { %><div class="invalid-feedback d-block"><%= sifreHatalari.yeni_sifre %></div><% } else { %><div class="form-text" data-sifre-ipucu>En az 8 karakter, harf ve rakam</div><% } %>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="yeni_sifre_tekrar">Yeni şifre (tekrar)</label>
+              <input class="form-control <%= salan('yeni_sifre_tekrar') %>" id="yeni_sifre_tekrar" name="yeni_sifre_tekrar" type="password" autocomplete="new-password" required>
+              <div class="invalid-feedback"><%= sifreHatalari.yeni_sifre_tekrar || '' %></div>
+            </div>
+            <button class="btn btn-koyu" type="submit"><i class="bi bi-shield-lock me-1"></i> Şifreyi güncelle</button>
+            <p class="small text-secondary mt-2 mb-0">Şifre değişince diğer cihazlardaki oturumların kapatılır.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('partials/alt') %>

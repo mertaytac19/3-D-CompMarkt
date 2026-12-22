@@ -1,0 +1,72 @@
+<%- include('partials/ust') %>
+<div class="container pb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb kirinti">
+      <li class="breadcrumb-item"><a href="/">Ana sayfa</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Site haritası</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+    <div>
+      <h1 class="sayfa-baslik">Site haritası</h1>
+      <p class="sayfa-alt"><%= kategoriler.length %> kategori, <%= urunler.length %> ürün, <%= haberler.length %> duyuru ve <%= Object.keys(KURUMSAL).length %> kurumsal sayfa</p>
+    </div>
+    <a href="/sitemap.xml" class="btn btn-cizgi"><i class="bi bi-filetype-xml me-1"></i> XML site haritası</a>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="harita-kutu">
+        <h2><i class="bi bi-grid"></i> Kategoriler ve ürünler</h2>
+        <div class="row">
+          <% kategoriler.forEach((k, i) => { const altlar = urunler.filter(u => u.kategori_id === k.id); %>
+            <div class="col-md-6">
+              <ul class="harita-liste">
+                <li>
+                  <a href="/kategori/<%= k.slug %>" class="fw-bold"><%= k.ad %></a> <small class="text-secondary">(<%= altlar.length %>)</small>
+                  <% if (altlar.length) { %>
+                    <ul><% altlar.forEach(u => { %><li><a href="/urun/<%= u.slug %>"><%= u.ad %></a></li><% }) %></ul>
+                  <% } %>
+                </li>
+              </ul>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4 d-flex flex-column gap-3">
+      <div class="harita-kutu">
+        <h2><i class="bi bi-house"></i> Sayfalar</h2>
+        <ul class="harita-liste">
+          <li><a href="/">Ana sayfa</a></li>
+          <li><a href="/firsatlar">Fırsatlar</a></li>
+          <li><a href="/ara?q=RTX">Arama</a></li>
+          <li><a href="/sepet">Sepetim</a></li>
+          <li><a href="/sepet/3d">3D Sepet</a></li>
+          <li><a href="/galeri">Galeri</a></li>
+          <li><a href="/soru-cevap">Soru & cevap</a></li>
+          <li><a href="/giris">Giriş yap</a></li>
+          <li><a href="/kayit">Üye ol</a></li>
+        </ul>
+      </div>
+      <% ['Kurumsal', 'Yardım', 'Yasal'].forEach(grup => { %>
+        <div class="harita-kutu">
+          <h2><i class="bi bi-<%= { Kurumsal: 'building', 'Yardım': 'life-preserver', Yasal: 'file-earmark-text' }[grup] %>"></i> <%= grup %></h2>
+          <ul class="harita-liste">
+            <% Object.entries(KURUMSAL).filter(([, s]) => s.grup === grup).forEach(([slug, s]) => { %><li><a href="/<%= slug %>"><%= s.baslik %></a></li><% }) %>
+          </ul>
+        </div>
+      <% }) %>
+      <div class="harita-kutu">
+        <h2><i class="bi bi-megaphone"></i> Duyurular</h2>
+        <ul class="harita-liste">
+          <li><a href="/haberler" class="fw-bold">Tüm haberler</a>
+            <ul><% haberler.forEach(h => { %><li><a href="/haberler/<%= h.slug %>"><%= h.baslik %></a></li><% }) %></ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('partials/alt') %>

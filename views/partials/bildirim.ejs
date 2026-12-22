@@ -1,0 +1,10 @@
+<% if (mesaj) { %>
+  <% const ikon = { basari: 'check-circle-fill', hata: 'x-circle-fill', uyari: 'exclamation-triangle-fill' }[mesaj.tur] || 'info-circle-fill'; %>
+  <div class="bildirim-alani" aria-live="polite">
+    <div class="bildirim bildirim-<%= mesaj.tur %>" role="status">
+      <i class="bi bi-<%= ikon %> durum"></i>
+      <span><%= mesaj.metin %></span>
+      <button type="button" class="kapat" aria-label="Kapat">&times;</button>
+    </div>
+  </div>
+<% } %>

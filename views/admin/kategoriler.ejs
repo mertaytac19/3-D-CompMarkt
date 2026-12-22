@@ -1,0 +1,41 @@
+<%- include('_ust') %>
+<div class="arac-cubugu">
+  <p class="text-secondary mb-0">Kategoriler site menüsünde <b>sıra</b> değerine göre listelenir. <b>Parça türü</b>, 3D sepette hangi modelin çizileceğini belirler.</p>
+  <a href="/admin/kategoriler/yeni" class="btn btn-cm"><i class="bi bi-plus-lg me-1"></i> Yeni kategori</a>
+</div>
+<div class="admin-kart">
+  <div class="table-responsive">
+    <table class="table admin-tablo">
+      <thead><tr><th style="width:60px">Sıra</th><th>Kategori</th><th>Parça türü</th><th class="text-end">Ürün</th><th class="text-end">İşlemler</th></tr></thead>
+      <tbody>
+        <% liste.forEach(k => { %>
+          <tr>
+            <td class="text-secondary fw-semibold"><%= k.sira %></td>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <span class="kucuk-gorsel" style="width:42px;height:42px;font-size:20px"><i class="bi bi-<%= k.ikon %>"></i></span>
+                <div>
+                  <a class="tablo-ad" href="/admin/kategoriler/<%= k.id %>/duzenle"><%= k.ad %></a>
+                  <span class="tablo-alt">/kategori/<%= k.slug %></span>
+                </div>
+              </div>
+            </td>
+            <td><span class="durum <%= k.parca_turu === 'diger' ? 'durum-kapali' : 'durum-acik' %>"><%= PARCA_TURLERI[k.parca_turu] || k.parca_turu %></span></td>
+            <td class="text-end"><a href="/admin/urunler?kategori=<%= k.id %>" class="fw-bold"><%= k.urun_sayisi %></a></td>
+            <td>
+              <div class="islemler">
+                <a class="btn-islem" href="/kategori/<%= k.slug %>" target="_blank" rel="noopener" title="Sitede gör" aria-label="Sitede gör"><i class="bi bi-eye"></i></a>
+                <a class="btn-islem" href="/admin/kategoriler/<%= k.id %>/duzenle" title="Düzenle" aria-label="Düzenle"><i class="bi bi-pencil"></i></a>
+                <form action="/admin/kategoriler/<%= k.id %>/sil" method="post" data-onay="&quot;<%= k.ad %>&quot; kategorisi silinsin mi?">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button class="btn-islem sil" type="submit" title="<%= k.urun_sayisi ? 'Ürünü olan kategori silinemez' : 'Sil' %>" aria-label="Sil"><i class="bi bi-trash3"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('_alt') %>

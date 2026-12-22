@@ -1,0 +1,31 @@
+<%- include('partials/ust') %>
+<div class="container pb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb kirinti">
+      <li class="breadcrumb-item"><a href="/">Ana sayfa</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Fırsatlar</li>
+    </ol>
+  </nav>
+
+  <div class="kategori-ust">
+    <div class="k-ikon"><i class="bi bi-percent"></i></div>
+    <div style="position:relative;z-index:1">
+      <h1 class="sayfa-baslik">Aralık fırsatları</h1>
+      <p class="sayfa-alt mb-0"><%= urunler.length %> indirimli ürün<% if (toplamKazanc) { %> · hepsinde toplam <strong class="text-danger">₺<%= tl(toplamKazanc) %></strong> kazanç<% } %></p>
+    </div>
+  </div>
+
+  <% if (urunler.length) { %>
+    <div class="urun-izgara">
+      <% urunler.forEach(u => { %><%- include('partials/urun-kart', { u }) %><% }) %>
+    </div>
+  <% } else { %>
+    <div class="bos-durum">
+      <i class="bi bi-tag"></i>
+      <h2>Şu an aktif fırsat yok</h2>
+      <p>Yeni kampanyalar için duyurularımızı takip edin.</p>
+      <a href="/haberler" class="btn btn-cm">Duyurulara git</a>
+    </div>
+  <% } %>
+</div>
+<%- include('partials/alt') %>

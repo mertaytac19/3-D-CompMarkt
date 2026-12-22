@@ -1,0 +1,37 @@
+<%- include('partials/ust') %>
+<div class="container pb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb kirinti">
+      <li class="breadcrumb-item"><a href="/">Ana sayfa</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Arama</li>
+    </ol>
+  </nav>
+
+  <div class="mb-3">
+    <% if (q.length >= 2) { %>
+      <h1 class="sayfa-baslik">"<%= q %>"</h1>
+      <p class="sayfa-alt"><%= urunler.length %> ürün bulundu</p>
+    <% } else { %>
+      <h1 class="sayfa-baslik">Ürün ara</h1>
+      <p class="sayfa-alt">Aramak için en az 2 karakter yazın.</p>
+    <% } %>
+  </div>
+
+  <% if (urunler.length) { %>
+    <div class="urun-izgara">
+      <% urunler.forEach(u => { %><%- include('partials/urun-kart', { u }) %><% }) %>
+    </div>
+  <% } else { %>
+    <div class="bos-durum">
+      <i class="bi bi-search"></i>
+      <h2><%= q.length >= 2 ? 'Sonuç bulunamadı' : 'Ne aramıştın?' %></h2>
+      <p>Farklı bir kelime deneyebilir veya popüler aramalara göz atabilirsin.</p>
+      <div class="d-flex flex-wrap gap-2 justify-content-center">
+        <% ['RTX 5070', 'Ryzen 7', 'DDR5', 'NVMe', '850 W', 'Corsair', 'NZXT'].forEach(t => { %>
+          <a class="marka-cip" style="font-size:16px;padding:7px 16px" href="/ara?q=<%= encodeURIComponent(t) %>"><%= t %></a>
+        <% }) %>
+      </div>
+    </div>
+  <% } %>
+</div>
+<%- include('partials/alt') %>

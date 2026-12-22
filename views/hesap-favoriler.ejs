@@ -1,0 +1,26 @@
+<%- include('partials/ust') %>
+<div class="container pb-4">
+  <%- include('partials/hesap-ust') %>
+  <div class="row g-3">
+    <div class="col-lg-3"><%- include('partials/hesap-menu') %></div>
+    <div class="col-lg-9">
+      <div class="mb-3">
+        <h1 class="sayfa-baslik">Favorilerim</h1>
+        <p class="sayfa-alt mb-0"><%= urunler.length %> ürün · Kalbe basarak listeden çıkarabilirsin</p>
+      </div>
+      <% if (urunler.length) { %>
+        <div class="urun-izgara">
+          <% urunler.forEach(u => { %><%- include('partials/urun-kart', { u }) %><% }) %>
+        </div>
+      <% } else { %>
+        <div class="bos-durum">
+          <i class="bi bi-heart"></i>
+          <h2>Favori listen boş</h2>
+          <p>Ürün kartlarındaki kalp simgesine basarak beğendiğin ürünleri burada toplayabilirsin.</p>
+          <a href="/" class="btn btn-cm"><i class="bi bi-grid me-1"></i> Ürünlere göz at</a>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('partials/alt') %>

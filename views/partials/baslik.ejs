@@ -1,0 +1,129 @@
+<div class="ust-serit d-none d-md-block">
+  <div class="container d-flex justify-content-between align-items-center">
+    <ul class="ust-avantajlar">
+      <li><i class="bi bi-truck"></i><%= tl(config.ucretsizKargoLimiti).replace(',00', '') %> ₺ üzeri ücretsiz kargo</li>
+      <li><i class="bi bi-shop"></i>Mağazadan teslim al</li>
+      <li class="d-none d-lg-list-item"><i class="bi bi-arrow-repeat"></i>14 gün içinde kolay iade</li>
+    </ul>
+    <div class="ust-sag">
+      <a href="/haberler">Duyurular</a>
+      <a href="/soru-cevap">Soru & cevap</a>
+      <a href="/sikca-sorulan-sorular">Yardım</a>
+      <a href="/iletisim">İletişim</a>
+    </div>
+  </div>
+</div>
+
+<header class="site-baslik">
+  <div class="container baslik-ic">
+    <button class="btn-ikon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobilMenu" aria-controls="mobilMenu" aria-label="Menüyü aç"><i class="bi bi-list"></i></button>
+    <a href="/" class="logo" aria-label="CompMarkt ana sayfa"><span class="logo-comp">Comp</span><span class="logo-markt">Markt</span></a>
+
+    <form class="arama" action="/ara" method="get" role="search">
+      <input type="search" name="q" value="<%= aramaQ %>" placeholder="Ürün, marka veya model ara (ör. RTX 5070)" aria-label="Ürün ara" minlength="2" maxlength="80" required>
+      <button type="submit" aria-label="Ara"><i class="bi bi-search"></i></button>
+    </form>
+
+    <nav class="baslik-aksiyonlar" aria-label="Hesap ve sepet">
+      <% if (kullanici) { %>
+        <div class="dropdown">
+          <button class="aksiyon dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person-circle"></i>
+            <span class="aksiyon-metin"><small>Merhaba,</small><%= kullanici.ad.split(' ')[0] %></span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="/hesabim"><i class="bi bi-person"></i>Hesabım</a></li>
+            <li><a class="dropdown-item" href="/hesabim/siparisler"><i class="bi bi-box-seam"></i>Siparişlerim</a></li>
+            <li><a class="dropdown-item" href="/hesabim/favoriler"><i class="bi bi-heart"></i>Favorilerim<span class="menu-sayi" data-favori-sayi <%= favoriler.length ? '' : 'hidden' %>><%= favoriler.length %></span></a></li>
+            <li><a class="dropdown-item" href="/hesabim/profil"><i class="bi bi-gear"></i>Profil ve şifre</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form action="/cikis" method="post">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right"></i>Çıkış yap</button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      <% } else { %>
+        <a class="aksiyon" href="/giris"><i class="bi bi-person"></i><span class="aksiyon-metin"><small>Giriş yap</small>Hesabım</span></a>
+      <% } %>
+      <a class="aksiyon" href="/sepet" aria-label="Sepetim, <%= sepetOzet.adet %> ürün">
+        <span class="sepet-ikon"><i class="bi bi-cart3"></i><% if (sepetOzet.adet) { %><span class="sepet-sayi"><%= sepetOzet.adet %></span><% } %></span>
+        <span class="aksiyon-metin"><small>Sepetim</small><%= sepetOzet.adet ? '₺' + tl(sepetOzet.araToplam) : 'Boş' %></span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<nav class="kategori-cubugu" aria-label="Kategoriler">
+  <div class="container">
+    <ul>
+      <% const CEVRE_TURLERI = ['monitor', 'klavye', 'mouse', 'kulaklik']; %>
+      <% kategoriler.forEach((k, i) => { const cevre = CEVRE_TURLERI.includes(k.parca_turu); const oncekiCevre = i > 0 && CEVRE_TURLERI.includes(kategoriler[i - 1].parca_turu); %>
+        <% if (cevre && !oncekiCevre && i > 0) { %><li class="ayrac" aria-hidden="true"></li><% } %>
+        <li><a href="/kategori/<%= k.slug %>" class="<%= aktifYol === '/kategori/' + k.slug ? 'aktif' : '' %>"><i class="bi bi-<%= k.ikon %>"></i><%= k.ad %></a></li>
+      <% }) %>
+      <li class="ayrac" aria-hidden="true"></li>
+      <li><a href="/firsatlar" class="vurgu-link <%= aktifYol === '/firsatlar' ? 'aktif' : '' %>"><i class="bi bi-percent"></i>Fırsatlar</a></li>
+      <li><a href="/sepet/3d" class="<%= aktifYol === '/sepet/3d' ? 'aktif' : '' %>"><i class="bi bi-badge-3d"></i>3D Sepet</a></li>
+      <li><a href="/haberler" class="d-lg-none <%= aktifYol.startsWith('/haberler') ? 'aktif' : '' %>"><i class="bi bi-megaphone"></i>Duyurular</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="offcanvas offcanvas-start mobil-menu" tabindex="-1" id="mobilMenu" aria-labelledby="mobilMenuBaslik">
+  <div class="offcanvas-header">
+    <a href="/" class="logo" id="mobilMenuBaslik" style="font-size:24px"><span class="logo-comp">Comp</span><span class="logo-markt">Markt</span></a>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Kapat"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <% const menuLink = (adres, ikon, ad, ek = '') => `<a class="list-group-item list-group-item-action ${aktifYol === adres ? 'aktif' : ''}" href="${adres}"><i class="bi bi-${ikon}"></i>${ad}${ek}</a>`; %>
+    <% if (kullanici) { %>
+      <div class="mobil-hesap">
+        <span class="mh-avatar"><%= kullanici.ad.split(' ').map(p => p[0]).slice(0, 2).join('') %></span>
+        <div><small>Merhaba,</small><strong><%= kullanici.ad %></strong></div>
+      </div>
+    <% } else { %>
+      <div class="mobil-hesap d-flex gap-2">
+        <a href="/giris" class="btn btn-cm btn-sm flex-fill"><i class="bi bi-box-arrow-in-right me-1"></i>Giriş yap</a>
+        <a href="/kayit" class="btn btn-cizgi btn-sm flex-fill"><i class="bi bi-person-plus me-1"></i>Üye ol</a>
+      </div>
+    <% } %>
+    <div class="menu-grup">Alışveriş</div>
+    <div class="list-group list-group-flush">
+      <%- menuLink('/', 'house', 'Ana sayfa') %>
+      <%- menuLink('/firsatlar', 'percent', 'Fırsatlar') %>
+      <%- menuLink('/sepet/3d', 'badge-3d', '3D Sepet') %>
+      <%- menuLink('/sepet', 'cart3', 'Sepetim', sepetOzet.adet ? `<span class="menu-sayi">${sepetOzet.adet}</span>` : '') %>
+    </div>
+    <% if (kullanici) { %>
+      <div class="menu-grup">Hesabım</div>
+      <div class="list-group list-group-flush">
+        <%- menuLink('/hesabim', 'person', 'Hesap özeti') %>
+        <%- menuLink('/hesabim/siparisler', 'box-seam', 'Siparişlerim') %>
+        <%- menuLink('/hesabim/favoriler', 'heart', 'Favorilerim', favoriler.length ? `<span class="menu-sayi">${favoriler.length}</span>` : '') %>
+        <%- menuLink('/hesabim/profil', 'gear', 'Profil ve şifre') %>
+      </div>
+    <% } %>
+    <div class="menu-grup">Keşfet</div>
+    <div class="list-group list-group-flush">
+      <%- menuLink('/haberler', 'megaphone', 'Haberler ve duyurular') %>
+      <%- menuLink('/galeri', 'images', 'Galeri') %>
+      <%- menuLink('/soru-cevap', 'chat-square-text', 'Soru & cevap') %>
+    </div>
+    <div class="menu-grup">Yardım</div>
+    <div class="list-group list-group-flush">
+      <%- menuLink('/sikca-sorulan-sorular', 'question-circle', 'Sıkça sorulan sorular') %>
+      <%- menuLink('/kargo-ve-teslimat', 'truck', 'Kargo ve teslimat') %>
+      <%- menuLink('/iade-ve-degisim', 'arrow-counterclockwise', 'İade ve değişim') %>
+      <%- menuLink('/iletisim', 'envelope', 'İletişim') %>
+    </div>
+    <% if (kullanici) { %>
+      <form action="/cikis" method="post" class="px-3 py-3">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn btn-cizgi btn-sm w-100 text-danger" type="submit"><i class="bi bi-box-arrow-right me-1"></i> Çıkış yap</button>
+      </form>
+    <% } %>
+  </div>
+</div>

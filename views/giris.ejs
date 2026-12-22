@@ -1,0 +1,71 @@
+<%- include('partials/ust') %>
+<% const alan = ad => hatalar[ad] ? 'is-invalid' : ''; %>
+<div class="container giris-sarmal">
+  <div class="giris-kart <%= yonetici ? 'giris-yonetici' : '' %>">
+    <div class="giris-sol">
+      <a href="/" class="logo align-self-start"><span class="logo-comp">Comp</span><span class="logo-markt">Markt</span></a>
+      <% if (yonetici) { %>
+        <div>
+          <h2>Yönetim<br>paneli</h2>
+          <ul>
+            <li><i class="bi bi-shield-lock"></i> Yalnızca yönetici hesapları giriş yapabilir</li>
+            <li><i class="bi bi-hourglass-split"></i> Hatalı denemeler sınırlıdır</li>
+            <li><i class="bi bi-person-badge"></i> Yetki her istekte yeniden kontrol edilir</li>
+          </ul>
+        </div>
+        <small class="opacity-75">Bu sayfanın sitede bağlantısı yoktur.</small>
+      <% } else { %>
+        <div>
+          <h2>Tekrar<br>hoş geldin</h2>
+          <ul>
+            <li><i class="bi bi-check2-circle"></i> Sepetin ve favorilerin seninle</li>
+            <li><i class="bi bi-check2-circle"></i> Siparişlerini adım adım takip et</li>
+            <li><i class="bi bi-check2-circle"></i> Ürünler hakkında uzmana soru sor</li>
+          </ul>
+        </div>
+        <small class="opacity-75">Şifreler bcrypt ile saklanır, formlar CSRF korumalıdır.</small>
+      <% } %>
+    </div>
+    <div class="giris-sag">
+      <h1 class="mb-1"><%= yonetici ? 'Yönetici girişi' : 'Giriş yap' %></h1>
+      <% if (yonetici) { %>
+        <p class="text-secondary mb-4">Yönetici e-posta adresin ve şifrenle giriş yap.</p>
+      <% } else { %>
+        <p class="text-secondary mb-4">Hesabın yok mu? <a href="/kayit<%= donus ? '?donus=' + encodeURIComponent(donus) : '' %>" class="text-danger fw-semibold">Hemen üye ol</a></p>
+      <% } %>
+
+      <% if (hata) { %>
+        <div class="alert alert-danger d-flex gap-2 align-items-center py-2" role="alert"><i class="bi bi-exclamation-circle"></i><%= hata %></div>
+      <% } %>
+
+      <form action="<%= yonetici ? '/giris/admin' : '/giris' %>" method="post" novalidate data-form-denetle>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="donus" value="<%= donus %>">
+        <div class="mb-3">
+          <label for="eposta" class="form-label">E-posta adresi</label>
+          <input type="email" class="form-control <%= alan('eposta') %>" id="eposta" name="eposta" value="<%= form.eposta || '' %>" autocomplete="username" maxlength="150" required data-eposta-denetle="giris" <%= form.eposta ? '' : 'autofocus' %>>
+          <div class="invalid-feedback"><%= hatalar.eposta || '' %></div>
+        </div>
+        <div class="mb-3">
+          <label for="sifre" class="form-label">Şifre</label>
+          <div class="sifre-alani">
+            <input type="password" class="form-control <%= alan('sifre') %>" id="sifre" name="sifre" autocomplete="current-password" required <%= form.eposta ? 'autofocus' : '' %>>
+            <button type="button" class="goster" aria-label="Şifreyi göster"><i class="bi bi-eye"></i></button>
+          </div>
+          <% if (hatalar.sifre) { %><div class="invalid-feedback d-block"><%= hatalar.sifre %></div><% } %>
+        </div>
+        <% if (!yonetici) { %>
+          <div class="form-check mb-4">
+            <input class="form-check-input" type="checkbox" name="hatirla" value="1" id="hatirla" <%= form.hatirla ? 'checked' : '' %>>
+            <label class="form-check-label" for="hatirla">Beni hatırla <small class="text-secondary">(e-posta adresim 30 gün saklansın)</small></label>
+          </div>
+        <% } else { %>
+          <div class="mb-4"></div>
+        <% } %>
+        <button class="btn <%= yonetici ? 'btn-koyu' : 'btn-cm' %> btn-buyuk w-100" type="submit"><i class="bi bi-<%= yonetici ? 'shield-lock' : 'box-arrow-in-right' %> me-1"></i> <%= yonetici ? 'Panele giriş yap' : 'Giriş yap' %></button>
+      </form>
+      <% if (yonetici) { %><a href="/" class="small text-secondary d-inline-block mt-3"><i class="bi bi-arrow-left"></i> Mağazaya dön</a><% } %>
+    </div>
+  </div>
+</div>
+<%- include('partials/alt') %>
